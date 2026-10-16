@@ -19,7 +19,9 @@
       document.title = enabled ? 'Hearthstead · Your quiet corner of the world' : 'StarNet';
       toggle.textContent = enabled ? 'Original view' : 'Countryside view';
       toggle.setAttribute('aria-pressed', String(enabled));
-      if (start) start.textContent = enabled ? 'Open the garden gate  →' : originalStart;
+      if (start) start.textContent = window.__HEARTHSTEAD_VISUAL_PREVIEW__
+        ? 'Explore the world  →'
+        : enabled ? 'Open the garden gate  →' : originalStart;
     }
     toggle.addEventListener('click', function () {
       enabled = !enabled;

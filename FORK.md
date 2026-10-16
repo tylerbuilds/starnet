@@ -11,7 +11,9 @@ npm run preview:visuals
 Open <http://127.0.0.1:8087>. Edit `frontend/` and refresh the browser to see changes.
 The preview displays **Sample world · Agent actions off**. Its three idle companions,
 Rowan, Moss and Wren, and their timber rooms are synthetic design fixtures. **Welcome**
-opens the illustrated first-run screen; **Workspace** returns to the sample rooms.
+opens the illustrated screen; **Explore the world** goes straight to the sample rooms,
+without signing in, creating an agent or connecting a key. **Workspace** also opens
+the sample world directly at <http://127.0.0.1:8087/?scene=workspace>.
 API writes are refused, and the preview never starts an engine, reads the running
 Station's workspace or contacts a provider. Saved crew, live work and provider controls
 need the real Station. Preview browser data uses a separate namespace.
