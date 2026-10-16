@@ -19,6 +19,9 @@ function registerAgent(id, color) {
    here + a matching sprite set in assets/sprites/manifest.json. `scale` is the
    per-set downscale applied at tint time (crew sprites render on a 92px canvas). */
 DATA.SKINS = {
+  hs_gandalf: {name:'Gandalf',set:'approved_ultron',scale:.25,sourceStandingHeight:76},
+  hs_elrond: {name:'Elrond',set:'approved_ultron',scale:.25,sourceStandingHeight:76},
+  hs_sauron: {name:'Sauron',set:'approved_ultron',scale:.25,sourceStandingHeight:76},
   blank: {"name":"Cadet","set":"approved_android","scale":0.25,"sourceStandingHeight":76},
   astronaut: {"name":"Retro Astronaut","set":"approved_astronaut","scale":0.25,"sourceStandingHeight":76},
   robot: {"name":"Robot","set":"approved_robot","scale":0.25,"sourceStandingHeight":76},

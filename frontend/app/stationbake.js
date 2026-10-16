@@ -19,7 +19,8 @@ const StationBake = (() => {
   try{const query=new URLSearchParams(location.search);projectionPresentation=query.get('textures')!=='classic'&&query.get('propReview')!=='skins'&&query.get('propSet')!=='approved';}catch(_){}
   const nextSurfaces = () => typeof WorldSurface !== 'undefined' &&
     (typeof WorldRenderer === 'undefined' || WorldRenderer.enabled());
-  const remastered = () => typeof IndustrialTextures !== 'undefined' && IndustrialTextures &&
+  const village = () => typeof HearthsteadRealm !== 'undefined' && HearthsteadRealm.active() && !HearthsteadRealm.dark();
+  const remastered = () => !village() && typeof IndustrialTextures !== 'undefined' && IndustrialTextures &&
     typeof IndustrialTextures.isRemaster === 'function' && IndustrialTextures.isRemaster();
   // Authored wall strips use the same signed physical frame as authored floors.
   // A bounds expansion must not move a panel seam under an existing doorway.
@@ -2545,7 +2546,7 @@ const StationBake = (() => {
   function faceStrip(matId, pal, h) {
     // The same selected face must wrap onto side walls and corners. A pending
     // atlas (or a specialized native material) falls through to the real recipe.
-    if (nextSurfaces() && (WorldSurface.WALLS.includes(matId)||(typeof IndustrialTextures!=='undefined' && typeof IndustrialTextures.supportsWall==='function' && IndustrialTextures.supportsWall(matId))) && typeof IndustrialTextures !== 'undefined' &&
+    if (!village() && nextSurfaces() && (WorldSurface.WALLS.includes(matId)||(typeof IndustrialTextures!=='undefined' && typeof IndustrialTextures.supportsWall==='function' && IndustrialTextures.supportsWall(matId))) && typeof IndustrialTextures !== 'undefined' &&
         IndustrialTextures && typeof IndustrialTextures.wallStrip === 'function') {
       const authored = IndustrialTextures.wallStrip(h, matId, pal.base, { detail: DEPTH.wallDetail });
       if (authored) return authored;
@@ -3214,11 +3215,11 @@ const StationBake = (() => {
     if (id === 'station') continue;
     HULL_RECIPES[id] = { ...classic,
       dress(b, pal, x, y, w, h) {
-        if (typeof IndustrialTextures !== 'undefined' && IndustrialTextures.shellPlate(b, x, y, w, h, id, pal.base)) return;
+        if (!village() && typeof IndustrialTextures !== 'undefined' && IndustrialTextures.shellPlate(b, x, y, w, h, id, pal.base)) return;
         if (classic.dress) classic.dress(b, pal, x, y, w, h);
       },
       veins(g, pal, w, h, vx, vy, topOf) {
-        if (typeof IndustrialTextures !== 'undefined' && IndustrialTextures.shell(g, w, h, vx, vy, topOf, id, pal.base)) return;
+        if (!village() && typeof IndustrialTextures !== 'undefined' && IndustrialTextures.shell(g, w, h, vx, vy, topOf, id, pal.base)) return;
         if (classic.veins) classic.veins(g, pal, w, h, vx, vy, topOf);
       }
     };

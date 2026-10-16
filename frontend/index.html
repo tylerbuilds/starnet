@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hearthstead · Your quiet corner of the world</title>
 <script src="app/bootguard.js"></script><!-- BOOT GUARD: installs the window error/unhandledrejection listeners before anything else can fail silently, then verifies the critical module globals after DOMContentLoaded (fatal banner names the file). Reads no state — the ONE script allowed ahead of legacymigrate -->
+<script src="app/hearthstead-realm.js"></script>
 <script src="app/hearthstead-theme.js"></script>
 <!-- VT323 — THE STARNET FONT — has exactly ONE source: the local @font-face in css/style.css
      (frontend/assets/fonts/vt323.woff2, SIL OFL, U+0-10FFFF — the whole range, no subsets).
@@ -70,6 +71,7 @@
 <link rel="stylesheet" href="css/titlebar.css"><!-- custom window chrome (Windows desktop shell): themed titlebar + MIN/MAX/CLOSE; inert unless body.sn-chrome (titlebar.js) -->
 
 <link rel="stylesheet" href="css/custom.css"><!-- Fork visual customisations; keep after the upstream styles. -->
+<link rel="stylesheet" href="css/hearthstead-realms.css">
 </head>
 <body class="theme-amber glass-demo">
 
@@ -835,6 +837,7 @@
 <script src="app/spacebg.js"></script><!-- THE VOID: shared deep-space backdrop (dense starfield + nebulas) — one sky for world.js AND build.js so BUILD MODE never jumps the stars -->
 <script src="app/terrain.js"></script><!-- THE GROUND: world-space ground layer for a LANDED station — pans AND zooms with the world (a backdrop must not), drawn under the station bake -->
 <script src="app/industrialtextures.js"></script>
+<script src="app/hearthstead-scenery.js"></script>
 <script src="app/authored-prop-content.js"></script>
 <script src="app/authored-service-content.js"></script>
 <script src="app/authored-prop-motion.js"></script>
@@ -851,6 +854,7 @@
 <script src="app/waitanchor.js"></script><!-- pure permission-blocked wait-anchor ladder (G4: world.js walks a blocked agent here) -->
 <script src="app/data-shim.js"></script>
 <script src="app/hearthstead-people.js"></script>
+<script src="app/hearthstead-overseers.js"></script>
 <script src="app/skinstage.js"></script>
 <script src="js/sprite-load-plan.js"></script>
 <script src="app/skin-study-tone.js"></script><script src="app/skin-study-preview.js"></script>
@@ -1080,6 +1084,8 @@
 <div id="toast-stack" role="status" aria-live="polite" aria-atomic="false" aria-relevant="additions text"></div>
 <script src="app/overseer-setup.js"></script>
 <script src="app/app.js"></script>
+<script src="app/hearthstead-ambience.js"></script>
+<script src="app/hearthstead-controls.js"></script>
 <script src="app/workhub.js"></script>
 <script src="app/keycta.js"></script><!-- cold-start honesty: after a KEYLESS awakening, one standing world banner "agent is awake but has no key" → SETTINGS; pure projection of Harness.hasStoredCredential, vanishes the instant a key lands (after app.js so App/Harness/StationUI exist) -->
 <script src="app/topbar.js"></script><!-- topbar instrument cluster: read-only STATION-XP + live SPEND-TODAY wiring (after app.js so Harness/Xp/XpStore/U exist) -->

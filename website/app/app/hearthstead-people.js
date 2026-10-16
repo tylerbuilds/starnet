@@ -16,7 +16,8 @@ const HearthsteadPeople = (() => {
     { coat: '#66704a', shade: '#424c34', hair: '#777061', curl: '#bbb39e', skin: '#e4ba91', cheek: '#be8568', scarf: '#b0774c', pants: '#69533c' }
   ];
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-  const enabled = () => typeof document !== 'undefined' && document.documentElement.dataset.skin === 'hearthstead';
+  const enabled = () => typeof document !== 'undefined' && ['hearthstead','orthanc'].includes(document.documentElement.dataset.skin);
+  const dark = () => typeof document !== 'undefined' && document.documentElement.dataset.skin === 'orthanc';
   const handlesSkin = skin => enabled() && (!skin || /^(blank(?:_(?:blue|green|red|amber))?|station_minion|minionchar)$/.test(skin));
   const matches = b => !!b && b.id !== 'ULTRON' && handlesSkin(b.skin);
   function variant(b) {
@@ -24,6 +25,11 @@ const HearthsteadPeople = (() => {
     let h = 0;
     for (let i = 0; i < identity.length; i++) h = ((h * 31) + identity.charCodeAt(i)) >>> 0;
     return h % palettes.length;
+  }
+  const identityKey = b => (dark() ? 'orthanc-' : 'hearthstead-') + variant(b);
+  function palette(b) {
+    const c=palettes[variant(b)];
+    return dark()?{...c,orc:true,coat:['#514b3c','#4a5141','#5c493b'][variant(b)%3],shade:'#272e27',hair:'#302c25',curl:'#544c37',skin:['#87915d','#727d50','#8e8b58'][variant(b)%3],cheek:'#686c44',scarf:'#8e5e39',pants:'#3f4134'}:c;
   }
   const angleDelta = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
   function pose(b, now, appearance) {
@@ -77,7 +83,7 @@ const HearthsteadPeople = (() => {
     }, 1.2);
     // Rolled breeches and broad bare feet, including the little hair tufts.
     line(g, '#b8a183', 3.8, q => { q.moveTo(fx - 4, fy - 10); q.lineTo(fx + 4, fy - 10); });
-    ellipse(g, fx + Math.cos(p.angle) * 2.6, fy - 3.5, 7.2, 3.5, c.skin, '#8f6848', 0.8);
+    ellipse(g, fx + Math.cos(p.angle) * 2.6, fy - 3.5, 7.2, c.orc?4.4:3.5, c.orc?'#4b4032':c.skin, '#8f6848', 0.8);
     line(g, '#aa7e54', 0.65, q => {
       for (let j = 0; j < 3; j++) { const x = fx - 1 + j * 1.7; q.moveTo(x, fy - 5); q.lineTo(x + 0.8, fy - 6.8); }
     });
@@ -131,6 +137,14 @@ const HearthsteadPeople = (() => {
       const x = hx - 13 + i * 6 + side * 3, y = -101 + Math.sin(i * 1.4) * 2;
       ellipse(g, x, y, 6, 5.5, c.hair, c.curl, 0.8);
     }
+    if(c.orc){
+      path(g,'#55584a','#242b23',q=>{q.moveTo(hx-24,-100);q.quadraticCurveTo(hx,-123,hx+24,-100);q.lineTo(hx+20,-94);q.quadraticCurveTo(hx,-102,hx-20,-94);},1.5);
+      line(g,'#a59366',1.2,q=>{q.moveTo(hx-20,-98);q.quadraticCurveTo(hx,-108,hx+20,-98);});
+      if(face>.2){
+        for(const s of [-1,1])path(g,'#e5d5ab','#6e714c',q=>{q.moveTo(hx+s*5,-75);q.lineTo(hx+s*8,-69);q.lineTo(hx+s*9,-77);},.6);
+        line(g,'#393f2b',2.2,q=>{q.moveTo(hx-13+side*5,-94);q.lineTo(hx-5+side*5,-92);q.moveTo(hx+5+side*5,-92);q.lineTo(hx+13+side*5,-94);});
+      }
+    }
   }
   function drawArt(g, p, c) {
     const side = Math.cos(p.angle), front = Math.sin(p.angle), rear = side > 0 ? -1 : 1;
@@ -163,11 +177,15 @@ const HearthsteadPeople = (() => {
       q.lineTo(0, -63); q.lineTo(-5, -57); q.lineTo(-9, -61);
     }, 0.8);
     arm(g, p, c, -rear, false);
+    if(c.orc)for(const s of [-1,1]){
+      path(g,'#73715b','#30372e',q=>{q.moveTo(s*14,-66);q.lineTo(s*25,-62);q.lineTo(s*27,-52);q.lineTo(s*15,-55);},1.2);
+      ellipse(g,s*20,-60,1.5,1.5,'#b2a174');
+    }
     head(g, p, c, face);
     g.restore();
   }
   function draw(g, b, now, appearance) {
-    const p = pose(b, now, appearance), c = palettes[variant(b)];
+    const p = pose(b, now, appearance), c = palette(b);
     b._hearthsteadPose = p; // renderer bookkeeping only, never persisted
     const lift = p.seated ? Math.max(0, Number(b.seatLift) || 0) : 0;
     g.save();
@@ -184,13 +202,13 @@ const HearthsteadPeople = (() => {
     b._renderCycleUnits = CYCLE;
     b._renderFrame = 0;
     b._poseFade = null;
-    b._poseLast = { key: 'hearthstead.' + variant(b) + '.' + (p.walking ? 'walk' : p.seated ? 'sit' : 'idle'),
+    b._poseLast = { key: (dark()?'orthanc.':'hearthstead.') + variant(b) + '.' + (p.walking ? 'walk' : p.seated ? 'sit' : 'idle'),
       x: b.px - 8, y: top, w: 16, h: b.py - top, px: b.px, py: b.py, at: now };
     return { top, w: 16, h: b.py - top };
   }
   const previews = new Map();
   function portrait(b, walkingPhase) {
-    const key = variant(b) + ':' + (walkingPhase == null ? 'idle' : walkingPhase);
+    const key = identityKey(b) + ':' + (walkingPhase == null ? 'idle' : walkingPhase);
     if (previews.has(key)) return previews.get(key);
     const cv = document.createElement('canvas'); cv.width = 112; cv.height = 136;
     const g = cv.getContext('2d'); g.translate(56, 128);
@@ -201,9 +219,9 @@ const HearthsteadPeople = (() => {
       const cycle = walkingPhase / CYCLE * TAU;
       p.stride = Math.sin(cycle); p.stepLift = Math.cos(cycle);
     }
-    drawArt(g, p, palettes[variant(b)]);
+    drawArt(g, p, palette(b));
     const url = cv.toDataURL(); previews.set(key, url); return url;
   }
-  return { enabled, handlesSkin, matches, variant, pose, draw, portrait, scale: SCALE, cycle: CYCLE };
+  return { enabled, handlesSkin, matches, variant, identityKey, pose, draw, portrait, scale: SCALE, cycle: CYCLE };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = HearthsteadPeople;

@@ -6,7 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const P = vm.runInNewContext(read('frontend/app/personas.js') + '\nPersonas;');
-assert.equal(JSON.stringify(P.list().map(p => p.name)), JSON.stringify(['Composed', 'Warm', 'Blunt', 'Dry', 'Unhinged', 'Upbeat']));
+assert.equal(JSON.stringify(P.list().map(p => p.name)), JSON.stringify(['Gandalf', 'Elrond', 'Sauron', 'Composed', 'Warm', 'Blunt', 'Dry', 'Unhinged', 'Upbeat']));
 for (const [old, id] of Object.entries({ professional: 'composed', friendly: 'warm', direct: 'blunt', witty: 'dry', calm: 'composed', hype: 'upbeat', confidant: 'warm', 'straight-shooter': 'blunt', 'dry-wit': 'dry', veteran: 'composed', spark: 'warm', maverick: 'blunt', 'worker-homie': 'warm', 'deadpan-bot': 'dry', 'hype-buddy': 'upbeat', 'old-salt': 'composed', overlord: 'composed', gremlin: 'dry', noir: 'composed' })) {
   assert.equal(P.resolve(old), id, old + ' migrates');
   assert.equal(P.compose(old), P.compose(id));
@@ -104,4 +104,4 @@ assert.equal(P.hasTuning({ profanity: 0 }, ''), true, 'saved language preference
 assert.equal(P.hasTuning({ humor: 999 }, ''), false, 'ignored invalid tuning is not labeled customized');
 assert.equal(P.hasTuning(null, 'No banter.'), true);
 
-console.log('personas-fun-five.test: six profiles, legacy migrations, tuning, target isolation and voice parity PASS');
+console.log('personas-fun-five.test: nine profiles, legacy migrations, tuning, target isolation and voice parity PASS');

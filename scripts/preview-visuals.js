@@ -15,6 +15,23 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 const frontend = path.resolve(__dirname, '../frontend');
 const shared = path.resolve(__dirname, '../shared');
 const fixture = require('../dev/hearthstead-preview.cjs')();
+// User-owned art stays outside the public checkout. Only an explicit manifest
+// of image files is available through this loopback preview.
+const privateArtRoot = path.resolve(process.env.STARNET_VISUAL_ART_DIR || path.join(__dirname, '../../starnet-visual-local-art'));
+const privateArt = { backgrounds: [], icons: [] };
+const privateFiles = new Map();
+async function readPrivateArt() {
+  try {
+    const manifest = JSON.parse(await fs.readFile(path.join(privateArtRoot, 'catalog.json'), 'utf8'));
+    for (const group of ['backgrounds', 'icons']) for (const item of (Array.isArray(manifest[group]) ? manifest[group] : [])) {
+      if (!item || !/^[\w-]+$/.test(item.id) || typeof item.label !== 'string' || typeof item.file !== 'string' || !/^[\w.-]+\.(png|jpe?g|webp)$/i.test(item.file)) continue;
+      const file = await fs.realpath(path.join(privateArtRoot, item.file));
+      if (!file.startsWith(privateArtRoot + path.sep)) continue;
+      privateFiles.set(item.file, file);
+      privateArt[group].push({ id: item.id, label: item.label.slice(0, 60), url: '/__hearthstead-art__/' + item.file });
+    }
+  } catch (_) { /* The public fork also works without private asset packs. */ }
+}
 const mime = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8', '.json': 'application/json',
@@ -24,7 +41,7 @@ const mime = {
   '.ttf': 'font/ttf', '.wav': 'audio/wav', '.mp3': 'audio/mpeg',
   '.ogg': 'audio/ogg', '.mp4': 'video/mp4', '.webm': 'video/webm'
 };
-const previewNotice = '<aside aria-label="Visual preview" style="position:fixed;bottom:4px;left:50%;transform:translateX(-50%);z-index:2147483647;max-width:95vw;width:max-content;text-align:center;padding:5px 12px;border:1px solid #a5ad86;border-radius:16px;background:#f8f0db;color:#3f5636;font:11px system-ui;box-shadow:0 2px 8px #263e2420">Sample world · Agent actions off <a href="/?scene=workspace" style="color:inherit;margin-left:10px">Workspace</a> <a href="/?scene=welcome" style="color:inherit;margin-left:8px">Welcome</a> <a href="/dev/hearthstead-villagers.html" style="color:inherit;margin-left:8px">Villagers</a></aside>';
+const previewNotice = '<aside id="hs-preview-notice" aria-label="Visual preview" style="zoom:var(--sn-unzoom,1);box-sizing:border-box;position:fixed;bottom:4px;left:50%;transform:translateX(-50%);z-index:2147483647;max-width:calc(100vw - 8px);width:max-content;text-align:center;padding:5px 12px;border:1px solid #a5ad86;border-radius:16px;background:#f8f0db;color:#3f5636;font:11px system-ui;box-shadow:0 2px 8px #263e2420">Sample world · Agent actions off <a href="/?scene=workspace" style="color:inherit;margin-left:10px">Workspace</a> <a href="/?scene=welcome" style="color:inherit;margin-left:8px">Welcome</a> <a href="/dev/hearthstead-villagers.html" style="color:inherit;margin-left:8px">Villagers</a></aside>';
 
 function reply(req, res, status, body, type = 'text/plain; charset=utf-8') {
   res.writeHead(status, {
@@ -42,6 +59,13 @@ const server = http.createServer(async (req, res) => {
   let pathname;
   try { pathname = decodeURIComponent((req.url || '/').split('?')[0]); }
   catch { return reply(req, res, 400, 'Invalid URL.'); }
+  if (pathname === '/__hearthstead-art__/catalog.json') return reply(req, res, 200, JSON.stringify(privateArt), 'application/json');
+  if (pathname.startsWith('/__hearthstead-art__/')) {
+    const name = pathname.slice('/__hearthstead-art__/'.length), file = privateFiles.get(name);
+    if (!file) return reply(req, res, 404, 'Not found.');
+    try { return reply(req, res, 200, await fs.readFile(file), mime[path.extname(file).toLowerCase()] || 'application/octet-stream'); }
+    catch (_) { return reply(req, res, 404, 'Not found.'); }
+  }
   if (pathname === '/api/save' || pathname === '/api/roster') {
     let welcome = false;
     try { welcome = new URL(req.headers.referer).searchParams.get('scene') === 'welcome'; } catch (_) {}
@@ -77,7 +101,7 @@ server.on('error', error => {
   console.error('Visual preview could not start: ' + error.message);
   process.exitCode = 1;
 });
-server.listen(port, '127.0.0.1', () => {
+readPrivateArt().then(() => server.listen(port, '127.0.0.1', () => {
   console.log('Visual preview: http://127.0.0.1:' + port);
   console.log('Synthetic sample world only. Agent actions are off. Refresh after editing frontend/.');
-});
+}));

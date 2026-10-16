@@ -63,7 +63,8 @@ const SPRITES = (() => {
       : ((DATA.SKINS[b && b.skin] && DATA.SKINS[b.skin].set) || DATA.SKINS[DATA.DEFAULT_SKIN].set);
   }
   const countrysideBody = b => typeof HearthsteadPeople !== 'undefined' && HearthsteadPeople.matches(b);
-  function bodyScale(b) { return countrysideBody(b) ? HearthsteadPeople.scale : drawScaleFor(setForBody(b)); }
+  const realmOverseer = b => typeof HearthsteadOverseers !== 'undefined' && HearthsteadOverseers.matches(b);
+  function bodyScale(b) { return realmOverseer(b) ? HearthsteadOverseers.scale : countrysideBody(b) ? HearthsteadPeople.scale : drawScaleFor(setForBody(b)); }
   function isReviewSet(set) { return /^(approved|readability|industrial)_/.test(set); }
 
   /* foot-line measurement — every PixelLab master leaves transparent padding BELOW the feet
@@ -490,6 +491,7 @@ const SPRITES = (() => {
 
   /* main draw: foot-anchored at (x, y) */
   function drawBody(ctx, b, nowMs, appearance) {
+    if (realmOverseer(b)) return HearthsteadOverseers.draw(ctx, b, nowMs, appearance);
     if (countrysideBody(b)) return HearthsteadPeople.draw(ctx, b, nowMs, appearance);
     const reduced = !!(appearance && appearance.reducedMotion);
     const light = bodyLight(appearance && appearance.light);
@@ -816,8 +818,8 @@ const SPRITES = (() => {
     return picked && picked.set ? picked.set : '';
   }
 
-  function ensureSkin(skin) { return countrysideBody({ skin }) ? Promise.resolve(true) : loadSet(setForSkin(skin)); }
-  function isSkinReady(skin) { return countrysideBody({ skin }) || loadedSets.has(setForSkin(skin)); }
+  function ensureSkin(skin) { return realmOverseer({skin}) || countrysideBody({ skin }) ? Promise.resolve(true) : loadSet(setForSkin(skin)); }
+  function isSkinReady(skin) { return realmOverseer({skin}) || countrysideBody({ skin }) || loadedSets.has(setForSkin(skin)); }
 
   async function init() {
     loading = true;

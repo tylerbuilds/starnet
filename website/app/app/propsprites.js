@@ -10727,7 +10727,26 @@ const PropSprites = (() => {
     F.seatchair(x,y,w,h,f);
   };
 
+  // Small village buildings are decoration with ordinary, honest footprints.
+  const realmBuildings = { hs_cottage:'cottage', hs_timberhouse:'timber-frame-house', hs_forge:'forge-house', hs_granary:'granary-house', hs_watchtower:'guard-tower', hs_market:'market-stand-fruits' };
+  for (const [id, art] of Object.entries(realmBuildings)) F[id] = (x,y,w,h) => {
+    if (typeof HearthsteadScenery !== 'undefined') HearthsteadScenery.drawBuilding(ctx,art,x,y,w,h,now);
+    else { ctx.fillStyle='#997d52';ctx.fillRect(x,y,w,h); }
+  };
+  for(const id of ['hs_hearth','hs_anvil','hs_herbs']) F[id]=(x,y,w,h,o={})=>{
+    if(typeof HearthsteadScenery!=='undefined' && HearthsteadScenery.drawFunctional(id,ctx,x,y,w,h,o,now))return;
+    ctx.fillStyle='#7e785f';ctx.fillRect(x,y,w,h);
+  };
   const CATALOG = [
+    { id:'hs_hearth',label:'STONE HEARTH',cat:'decor',tier:'cosmetic',w:2,h:1,animated:false,blocks:true },
+    { id:'hs_anvil',label:'ANVIL',cat:'decor',tier:'cosmetic',w:2,h:1,animated:false,blocks:true },
+    { id:'hs_herbs',label:'HERB RACK',cat:'decor',tier:'cosmetic',w:2,h:1,animated:false,blocks:true },
+    { id:'hs_cottage',label:'STONE COTTAGE',cat:'decor',tier:'cosmetic',w:3,h:2,animated:false,blocks:true },
+    { id:'hs_timberhouse',label:'TIMBER COTTAGE',cat:'decor',tier:'cosmetic',w:3,h:2,animated:false,blocks:true },
+    { id:'hs_forge',label:'VILLAGE FORGE',cat:'decor',tier:'cosmetic',w:3,h:2,animated:false,blocks:true },
+    { id:'hs_granary',label:'GRANARY',cat:'decor',tier:'cosmetic',w:3,h:2,animated:false,blocks:true },
+    { id:'hs_watchtower',label:'WATCHTOWER',cat:'decor',tier:'cosmetic',w:3,h:2,animated:false,blocks:true },
+    { id:'hs_market',label:'PRODUCE STALL',cat:'decor',tier:'cosmetic',w:3,h:2,animated:false,blocks:true },
     // Industrial construction kit: cosmetic furniture, never new capability grants.
     { id: "industrial_locker", label: "MODULAR LOCKER", cat: "storage", tier: "cosmetic", w: 2, h: 1, animated: false, blocks: true },
     { id: "industrial_drawerbank", label: "DRAWER BANK", cat: "storage", tier: "cosmetic", w: 3, h: 1, animated: false, blocks: true },
@@ -11947,6 +11966,15 @@ const PropSprites = (() => {
     });
   }
 
+  // Wrap the art only. The normal draw pipeline still owns picking, collision,
+  // mount lifts and real status overlays, including failed/offline states.
+  for (const [key, native] of Object.entries(F)) {
+    const id=key.split(':')[0];
+    F[key]=(x,y,w,h,o={})=>{
+      if (typeof HearthsteadScenery !== 'undefined' && HearthsteadScenery.drawFunctional(id,ctx,x,y,w,h,o,now)) return;
+      return native(x,y,w,h,o);
+    };
+  }
   return {
     setSurfaceLayout, hitTest, selectionBounds,
     surfacePlacement,

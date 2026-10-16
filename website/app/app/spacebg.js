@@ -1925,10 +1925,48 @@ const SpaceBG = (() => {
     }
   };
 
+  // A single user-selected map, anchored to the same world camera as the rooms.
+  // The source is a local owned pack or a browser-stored user image.
+  let ashTile=null;
+  const ashPatterns=new WeakMap();
+  const REALM_BG={
+    label:'YOUR REALM',blurb:'Your chosen village map, personal background or the ash fields of Orthanc.',
+    base:'#65764e',fixedTile:()=>768,build(){return {};},
+    draw(ctx,w,h,now,cam){
+      if(typeof HearthsteadRealm==='undefined')return;
+      const R=HearthsteadRealm,dark=R.dark(),id=R.background(),im=R.image(R.backgroundURL(id));
+      if(!dark&&!im){MEADOW_BG.draw(ctx,w,h,now,cam);return;}
+      ctx.save();
+      try{
+        ctx.fillStyle=dark?'#242922':'#67754f';ctx.fillRect(0,0,w,h);
+        const scale=Math.max(.05,Number(cam&&cam.scale)||1),px=Number(cam&&cam.panX)||0,py=Number(cam&&cam.panY)||0;
+        ctx.translate(px,py);ctx.scale(scale,scale);
+        if(im){
+          const world=R.worldSize(),ww=dark&&id==='ash'?world.width*1.8*R.current().mapSize/1400:R.current().mapSize,hh=ww*im.naturalHeight/im.naturalWidth;
+          ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+          ctx.drawImage(im,(world.width-ww)/2,(world.height-hh)/2,ww,hh);
+        }else{
+          if(!ashTile){
+            ashTile=mkCv(768,768);const g=ashTile.getContext('2d'),rand=mulberry32(83146);
+            g.fillStyle='#2b3029';g.fillRect(0,0,768,768);
+            for(let i=0;i<1700;i++){
+              const x=rand()*768,y=rand()*768,r=2+rand()*24;
+              g.fillStyle=i%3?'rgba(9,14,12,.23)':'rgba(107,103,78,.12)';
+              g.beginPath();g.ellipse(x,y,r,r*.43,rand()*2,0,Math.PI*2);g.fill();
+              if(i%29===0){g.strokeStyle='#674333';g.lineWidth=.7;g.beginPath();g.moveTo(x,y);g.lineTo(x+r*2,y+r*.5);g.stroke();}
+            }
+          }
+          let p=ashPatterns.get(ctx);if(!p){p=ctx.createPattern(ashTile,'repeat');if(p)ashPatterns.set(ctx,p);}
+          if(p){ctx.fillStyle=p;ctx.fillRect(-px/scale,-py/scale,w/scale,h/scale);}
+        }
+      }finally{ctx.restore();}
+    }
+  };
+
   /* ---------------------------------------------------------------------- registry ---- */
 
-  const BACKDROPS = { void: VOID_BG, galaxy: GALAXY_BG, belt: BELT_BG, nursery: NURSERY_BG, ocean: OCEAN_BG, city: CITY_BG, meadow: MEADOW_BG };
-  const ORDER = ["void", "galaxy", "belt", "nursery", "ocean", "city", "meadow"];
+  const BACKDROPS = { void: VOID_BG, galaxy: GALAXY_BG, belt: BELT_BG, nursery: NURSERY_BG, ocean: OCEAN_BG, city: CITY_BG, meadow: MEADOW_BG, realm:REALM_BG };
+  const ORDER = ["void", "galaxy", "belt", "nursery", "ocean", "city", "meadow", "realm"];
   const DEFAULT_ID = 'void';
 
   const has = id => Object.prototype.hasOwnProperty.call(BACKDROPS, id);

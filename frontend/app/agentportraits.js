@@ -30,8 +30,12 @@ const AgentPortraits = (() => {
   function paint(img, agent) {
     if (!img) return;
     painted.set(img, agent);
+    if (typeof HearthsteadOverseers !== 'undefined' && HearthsteadOverseers.matches(agent)) {
+      const p=HearthsteadOverseers.profile(agent);
+      img.dataset.portraitSet='overseer-'+p.id;img.src=p.image;img.hidden=false;return;
+    }
     if (typeof HearthsteadPeople !== 'undefined' && HearthsteadPeople.matches(agent)) {
-      const key = 'hearthstead-' + HearthsteadPeople.variant(agent);
+      const key = HearthsteadPeople.identityKey(agent);
       if (img.dataset.portraitSet !== key) {
         img.dataset.portraitSet = key;
         img.src = HearthsteadPeople.portrait(agent); img.hidden = false;
@@ -117,7 +121,8 @@ const AgentPortraits = (() => {
   const pending = new Map();   // body key -> agent (a skin still loading)
   let retryTimer = 0, retries = 0;
   function bodyKey(a) {
-    if (typeof HearthsteadPeople !== 'undefined' && HearthsteadPeople.matches(a)) return 'hearthstead-' + HearthsteadPeople.variant(a);
+    if (typeof HearthsteadOverseers !== 'undefined' && HearthsteadOverseers.matches(a)) return 'overseer-' + HearthsteadOverseers.profile(a).id;
+    if (typeof HearthsteadPeople !== 'undefined' && HearthsteadPeople.matches(a)) return HearthsteadPeople.identityKey(a);
     return String((a && a.id === 'ULTRON') ? 'ULTRON' : ((a && a.skin) || (typeof DATA !== 'undefined' && DATA.DEFAULT_SKIN) || 'default')).replace(/[^\w.-]/g, '_');
   }
   function devScale() {
@@ -212,7 +217,7 @@ const AgentPortraits = (() => {
       if (pending.size) schedule(); else retries = 0;
     }, Math.min(2000, 150 * (retries + 1)));
   }
-  if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('hearthstead:appearance', () => {
+  function refreshRealmPortraits() {
     crops.clear(); thumbs.clear(); pending.clear(); retries = 0;
     document.querySelectorAll('img[data-portrait-set]').forEach(img => { const a = painted.get(img); if (a) paint(img, a); });
     document.querySelectorAll('.agt[data-agt]').forEach(n => {
@@ -222,7 +227,11 @@ const AgentPortraits = (() => {
       const url = thumbURL(a, w, h); n.innerHTML = inner(url, w, h);
       n.classList.toggle('agt-wait', !url); if (!url) want(a);
     });
-  });
+  }
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('hearthstead:appearance',refreshRealmPortraits);
+    document.addEventListener('hearthstead:art-ready',refreshRealmPortraits);
+  }
   return { paint, renderBody, thumbHTML, fitPlan, _thumbKeys: () => Array.from(thumbs.keys()) };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = AgentPortraits;

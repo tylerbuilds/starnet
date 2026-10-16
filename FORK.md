@@ -9,8 +9,8 @@ npm run preview:visuals
 ```
 
 Open <http://127.0.0.1:8087>. Edit `frontend/` and refresh the browser to see changes.
-The preview displays **Sample world · Agent actions off**. Its three idle companions,
-Rowan, Moss and Wren, and their timber rooms are synthetic design fixtures. **Welcome**
+The preview displays **Sample world · Agent actions off**. Its overseer and five companions,
+and its seven room types, are synthetic design fixtures. **Welcome**
 opens the illustrated screen; **Explore the world** goes straight to the sample rooms,
 without signing in, creating an agent or connecting a key. **Workspace** also opens
 the sample world directly at <http://127.0.0.1:8087/?scene=workspace>.
@@ -34,9 +34,27 @@ STARNET_VISUAL_PORT=8088 npm run preview:visuals
 | Station rendering and motion | [`frontend/app/`](frontend/app/) |
 | Artwork, sprites and fonts | [`frontend/assets/`](frontend/assets/) |
 
-Use **Original view** in the bottom dock to compare the original interface, and
-**Countryside view** to return. This stores one local appearance preference.
-In Countryside view, default cadets wear original halfling artwork: curly hair,
+Open **Your realm** in the bottom dock, or the small star above the world, to customise it:
+
+- **The village** has timber rooms, halfling neighbours, cottage scenery and village maps.
+- **Orthanc mode** has a painted industrial fortress, iron interiors, ember effects,
+  Sauron and orc workers. Every room type has its own palette, furnishings and name.
+- Choose **Gandalf**, **Elrond** or **Sauron** as overseer. This explicitly changes the
+  lead agent's name, skin and personality through StarNet's existing configuration;
+  other crew members and permission settings keep their values. Custom voice tuning
+  also keeps its values. The personality profiles are available in the normal picker.
+- Select a map, adjust its scale, or **Use your own image**. PNG, JPEG and WebP files
+  are resized locally and stored in this browser's IndexedDB. Village and Orthanc
+  remember their chosen backgrounds separately. Importing replaces the shared custom
+  image. Images are not uploaded, and this local image is not part of an engine backup.
+- Toggle cottage scenery, floating pollen and drifting embers. **Ambient sound** is
+  off on each page load; the button starts original procedural birds/wind or distant
+  furnaces/hammers. Its volume is adjustable, and audio pauses when the page is hidden.
+- Click a room card to ease the camera towards that room. The editor and decorative
+  motion respect the system's reduced-motion preference.
+
+Use **Original view** to compare StarNet's interface and **Return to realm** to return.
+In the village, default cadets wear original halfling artwork: curly hair,
 linen shirts, waistcoats, rolled breeches and bare feet. Their joints move
 continuously with distance travelled; collisions stop the gait, standing feet
 stay planted, and reduced motion pauses the decorative animation. The crew rail,
@@ -47,12 +65,38 @@ existing display flag, including its matching pointer-coordinate conversion.
 New stations start with a timber study and a meadow backdrop. Imported station
 layouts and explicit saved appearance settings keep their own values.
 
-The skin preserves the existing controls and their handlers. Runtime behaviour,
+The skin preserves the existing controls and their handlers. Execution,
 permissions, schedules and provider integrations stay with StarNet. Preserve the
 existing [licence](LICENSE) and [asset notices](NOTICE.md). The [Hearthstead asset notes](frontend/assets/hearthstead/ASSETS.md)
 record the generated artwork, prompts and locally hosted font licence.
 The villagers are original Canvas artwork in `frontend/app/hearthstead-people.js`.
 Paid Drive art packs are not bundled in this public source checkout.
+
+## Local Drive art
+
+The loopback preview can read user-owned images from an external directory. Set
+`STARNET_VISUAL_ART_DIR` to its path; the default is `../starnet-visual-local-art`
+beside this checkout. A `catalog.json` lists only explicitly available images:
+
+```json
+{
+  "backgrounds": [{"id":"village-map","label":"My village","file":"village.jpeg"}],
+  "icons": [{"id":"cottage","label":"Stone cottage","file":"cottage.png"}]
+}
+```
+
+Only listed PNG, JPEG and WebP files inside that directory are served. The browser
+receives labels and local image paths, without Drive download links or filesystem
+paths. The other cottage icon ids are `timber-frame-house`, `forge-house`,
+`granary-house`, `guard-tower` and `market-stand-fruits`. These icons also dress the
+cosmetic village buildings in Build; hearth, anvil and herb rack are drawn in code.
+The project works with original meadow/foundry backgrounds and drawn cottages when
+this external pack is absent. The paid pack mount belongs to the static preview;
+using your own imported background also works in the normal frontend.
+
+For Tyler's current local preview the external directory holds three village maps
+and six cottage/building icons fetched from his Drive library. Keep the original
+pack files and private provenance outside Git when pushing the public fork.
 
 ## Keep the current Station as the working runtime
 

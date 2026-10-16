@@ -17,8 +17,8 @@ const App = (() => {
   let resumingSaved = null;   // a save awaiting a re-entered key
   const ORCH_COLOR = '#ffd34a';   // the Orchestrator's suit tint — gold marks the lead (same gold as SUITS' last entry). No color picker any more (skins are the visual identity); summoned crew cycle SUITS.
   let pickedColor = ORCH_COLOR;
-  let pickedSkin = (typeof DATA !== 'undefined' && DATA.DEFAULT_SKIN) || 'bear';   // the sprite set the new agent will wear
-  let pickedPersona = (typeof Personas !== 'undefined') ? Personas.DEFAULT_ID : 'professional';
+  let pickedSkin = typeof HearthsteadRealm !== 'undefined' && HearthsteadRealm.active() ? HearthsteadRealm.profile().skin : (typeof DATA !== 'undefined' && DATA.DEFAULT_SKIN) || 'bear';
+  let pickedPersona = typeof HearthsteadRealm !== 'undefined' && HearthsteadRealm.active() ? HearthsteadRealm.profile().id : (typeof Personas !== 'undefined') ? Personas.DEFAULT_ID : 'professional';
   let pickedTraits = {};        // the VOICE & MANNER fine-tune dials (warmth/humor/formality/length + emoji/blunt) — only set keys contribute prompt text
   let pickedCustomVoice = '';   // the Commander's free-text "in their own words" voice note (optional)
   let pickedApproval = 'ask';   // the APPROVAL mode — 'ask' (consent-gated) | 'full' (auto-approve). Drives the REAL consent broker (sidecar bypass), not a cosmetic toggle.
@@ -2701,6 +2701,7 @@ const App = (() => {
       const img = document.createElement('img');
       img.src = 'assets/sprites/' + sk.set + '/rot_south.png';
       if (typeof HearthsteadPeople !== 'undefined' && HearthsteadPeople.matches({ skin: id })) img.src = HearthsteadPeople.portrait({ skin: id });
+      if (typeof HearthsteadOverseers !== 'undefined' && HearthsteadOverseers.matches({skin:id})) img.src=HearthsteadOverseers.profile({skin:id}).image;
       img.alt = sk.name || id; img.draggable = false;
       b.appendChild(img);
       b.onclick = () => {
@@ -3389,6 +3390,7 @@ const App = (() => {
     // single-agent save; summon-during-game spawns its own body directly).
     for (const a of liveAgents()) if (a.id !== agent.id && typeof World.spawnAgent === 'function') World.spawnAgent(a);
     World.start();   // first frame now paints the fresh floor + crew, never a stale frame of the prior world
+    document.dispatchEvent(new Event('hearthstead:world-ready'));
     if (World.resumeBridge) World.resumeBridge();   // re-arm the channel SSE + connector poll if a prior disconnect released them (no-op on first entry)
     if (typeof Build !== 'undefined') {
       // agents: the live multi-agent roster the BAY agent-picker / builder offer. The bay->agent binding

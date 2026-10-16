@@ -1994,10 +1994,11 @@ const World = (() => {
     fitW = cv.width; fitH = cv.height;   // remember the size this fit framed — resize() treats a degenerate-size fit as "never fit"
   }
   // Room framing for the local composition review; no simulation/geometry edit.
-  function frameReviewRoom(id){
+  function frameReviewRoom(id, smooth=false){
     if(!cache||!geo||!station||!cv)return false;
     const room=id&&station.serialize().rooms[id];
     if(id&&!room)return false;
+    const previous={scale,panX,panY};
     camLock=null;camLerp=null;camUserAt=performance.now();
     if(!room){fitCamera();scale=Math.min(scale*.90,cv.height*.76/cache.H);panX=(cv.width-cache.W*scale)/2;panY=cv.height*.57-cache.H*scale/2;}
     else{
@@ -2007,6 +2008,9 @@ const World = (() => {
       const w=(x2-x1)*T+20,h=(y2-y1)*T+StationBake.WALL.up+StationBake.WALL.skirt+16;
       scale=clampz(Math.min(cv.width*.86/w,cv.height*.72/h),MINZ,MAXZ);
       panX=cv.width/2-(left+w/2)*scale;panY=cv.height*.56-(top+h/2)*scale;
+    }
+    if(smooth && !(typeof matchMedia==='function' && matchMedia('(prefers-reduced-motion: reduce)').matches)){
+      camLerp={scale,panX,panY};scale=previous.scale;panX=previous.panX;panY=previous.panY;
     }
     return true;
   }
@@ -6589,6 +6593,7 @@ const World = (() => {
      readout) is skipped for a still. */
   function drawScene(now, dt, slices) {
     if (!slices) slices = [[dt, now]];
+    if(typeof HearthsteadRealm!=='undefined'&&cache)HearthsteadRealm.setWorldSize(cache.baseCv.width,cache.baseCv.height);
     if (stillPass) { ctx.fillStyle = stillPass.fill; ctx.fillRect(0, 0, cv.width, cv.height); }
     else drawBackdrop(now, { panX, panY, scale });
 
@@ -6605,10 +6610,12 @@ const World = (() => {
         { x: 0, y: 0, w: cache.baseCv.width, h: cache.baseCv.height });
     }
 
+    if(typeof HearthsteadScenery!=='undefined')HearthsteadScenery.drawGround(ctx,geo,now);
     if (sceneRenderer) {
       sceneRenderer.begin({ geo, cache, now, scale, panX, panY, width: cv.width, height: cv.height, reducedMotion: reduceMotion() });
       sceneRenderer.drawBase(ctx);
     } else ctx.drawImage(cache.baseCv, 0, 0);
+    if(typeof HearthsteadScenery!=='undefined')HearthsteadScenery.drawFloors(ctx,geo);
 
     // conveyor belts (floor machinery) + the live transport sim — local frame, under entities
     if (geo && geo.belts && typeof Conveyor !== 'undefined') {
@@ -6893,6 +6900,7 @@ const World = (() => {
     if (stillPass) { if (sceneRenderer) sceneRenderer.finish(); return; }   // a still ends here: no stage chrome, no post-processing
     if (linkStaleDim) drawLinkDown(now);   // E1: honest "the live telemetry is not live" marker in the chrome
     // (station growth headline now lives in the top bar's STATION chip — see xpstore.pushTopbar)
+    if(typeof HearthsteadScenery!=='undefined')HearthsteadScenery.drawAtmosphere(ctx,cv.width,cv.height,now);
     drawBloom(now); // phosphor bloom: the bright things in the frame haze outward (screen-space, before the warp so it bows with the picture)
     drawCurve(now); // barrel-warp the whole feed IN-CANVAS — the original (dot-matrix-era) curve, no dots
     reviewMark('postProcess');

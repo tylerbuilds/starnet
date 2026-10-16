@@ -7,14 +7,21 @@ These files were added for Tyler's visual fork on 16 October 2026.
 | `countryside.png` | Original illustration generated with the built-in Codex ImageGen tool; no reference images |
 | `meadow.png` | Original ground texture generated with the built-in Codex ImageGen tool; no reference images |
 | `round-door.svg` | Original geometric round-door and leaf emblem authored in this fork |
+| `gandalf.png`, `elrond.png`, `sauron.png` | Original fictional-character interpretations generated with Codex ImageGen; transparent painted map tokens, no supplied references. Exact prompts in `OVERSEER-PROMPTS.json` |
+| `orthanc.png` | Original painted industrial fortress map generated with Codex ImageGen; no supplied references. Exact prompt in `ORTHANC-PROMPT.json` |
 | `../../app/hearthstead-people.js` | Original Canvas character artwork, with continuous distance-driven joint animation and six clothing/hair/skin palettes |
+| `../../app/hearthstead-scenery.js` | Original Canvas desks, shelves, barrels, hearth, anvil, herb rack, room surfaces and fallback cottages |
+| `../../app/hearthstead-ambience.js` | Original Web Audio ambience; no imported samples or recordings |
 | `Caladea-Regular.ttf`, `Caladea-Bold.ttf`, `Caladea-Italic.ttf` | Fedora's `google-crosextra-caladea-fonts` package; Apache License 2.0, retained in `FONT-LICENSE.txt` |
 
-The visual direction is cosy pastoral fantasy. No film stills, franchise logos,
-character portraits or existing location artwork were copied into this fork.
-Drive samples were inspected separately for suitability; the new villagers are
-drawn in code, without traced or extracted pack artwork. Existing StarNet sprites
-and props retain the upstream notices. Countryside view replaces the default
+The visual directions are pastoral fantasy and a dark industrial fortress.
+No film stills, actor likeness references, franchise logos or existing maps were
+used to generate the new artwork. The three overseers are named fictional-character
+interpretations, with gently animated painted tokens rather than authored walking
+sprite sheets. Villagers and orcs are drawn in code with joint animation.
+User-owned Drive maps and building icons are mounted separately for local use,
+without traced or extracted pack artwork in the public source. Existing StarNet sprites
+and props retain the upstream notices. Village and Orthanc views replace the default
 cadet family visually; other selected characters keep their upstream art.
 Original view restores the cadet renderer. Keep the upstream `LICENSE` and
 `NOTICE.md` with the project. Paid asset source files and their review copies
