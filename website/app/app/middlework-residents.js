@@ -194,13 +194,18 @@ const MiddleworkResidents = (() => {
     return { id: a.id, role: a.role, label: label(a, state), area: state.dark ? a.darkArea : a.area,
       activity: state.dark ? a.darkAction : a.action, ambient: true, x: a.x, y: a.y, roomId: a.roomId };
   }
-  function items(geo, now) {
+  function items(geo, now, realBodies = []) {
     const state = settings(); last = state;
     if (!state.active || state.population === 'off' || !geo) { reset(); last = state; return []; }
     if (state.hidden) { visible = []; return []; }
     if (geo !== cachedGeo) { cachedGeo = geo; anchors = buildAnchors(geo); }
     const allowed = state.population === 'standard' ? ROLES : ROLES.slice(0,2);
-    visible = anchors.filter(a => allowed.some(r => r.role === a.role));
+    // A native actor owns its screen space. Omit ambience while its silhouette
+    // would overlap; do not move, reserve or block either actor's real position.
+    const occupied = a => Array.isArray(realBodies) && realBodies.some(b => b &&
+      Number.isFinite(b.x) && Number.isFinite(b.y) &&
+      Math.abs(a.x - b.x) < 16 && Math.abs(a.y - b.y) < 30);
+    visible = anchors.filter(a => allowed.some(r => r.role === a.role) && !occupied(a));
     const time = Number.isFinite(now) ? Math.max(0, now) : 0;
     return visible.map(a => ({ ...describe(a,state), draw: (g, options) => drawResident(g,a,state,time,options) }));
   }

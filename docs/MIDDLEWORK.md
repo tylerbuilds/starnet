@@ -61,8 +61,10 @@ can reduce the population below the selected maximum.
 
 Neighbours have presentation IDs and safe stationary anchors derived from
 geometry. They do not reserve workstations, enter the real crew, receive tasks,
-block native hit targets, imply a handoff or spend tokens. Their small authored
-motions stop under **Still**, reduced motion or a hidden document. Motion and
+block native hit targets, imply a handoff or spend tokens. Their rendering yields
+when a real agent's silhouette occupies the same space; the native agent's
+position and interaction targets stay authoritative. Small authored motions
+stop under **Still**, reduced motion or a hidden document. Motion and
 population settings do not pause real agents. Sound remains separate and starts
 off after every reload.
 

@@ -6784,8 +6784,11 @@ const World = (() => {
     const crewInScene = !(stillPass && stillPass.noBodies);   // a crew-free still: the phone draws the crew itself, live
     if (crewInScene && agent && !agent.unplaced) items.push(bodyItem(agent, rposY()));
     if (crewInScene) for (const b of crew) items.push(bodyItem(b, (b.seated ? b.seatPy : b.py)));   // the other agents, at their bays (seated → sort by the cushion pos like the hero's rposY, so a couch-lounging crew body tucks just behind the back-facing couch panel, head over the cap)
-    if (crewInScene && typeof MiddleworkResidents !== 'undefined')
-      for (const item of MiddleworkResidents.items(geo, now)) items.push({ y: item.y, draw: () => item.draw(ctx) });
+    if (crewInScene && typeof MiddleworkResidents !== 'undefined') {
+      const nativeFeet = [agent, ...crew].filter(b => b && !b.unplaced)
+        .map(b => ({ x: bodyPosX(b), y: bodyPosY(b) }));
+      for (const item of MiddleworkResidents.items(geo, now, nativeFeet)) items.push({ y: item.y, draw: () => item.draw(ctx) });
+    }
     // A raised doorway stands in front of a body until its feet clear the wall.
     // Use the baked surfaces in the same depth order as props and agents; leaving
     // them only in baseCv made every body paint through the solid jambs.

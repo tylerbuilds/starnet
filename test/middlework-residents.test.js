@@ -61,6 +61,18 @@ for (const item of entries) {
 }
 assert.equal(JSON.stringify(geo),before,'native room, prop and door data are unchanged');
 
+// Native figures retain their visual priority as well as their existing hit
+// targets. Ambient culling consumes a read-only snapshot, never a live actor.
+const overlapAnchor = entries[0];
+const blockers = Object.freeze([Object.freeze({x:overlapAnchor.x,y:overlapAnchor.y})]);
+const blockerBefore = JSON.stringify(blockers);
+assert.ok(!R.items(geo,100,blockers).some(e=>e.id===overlapAnchor.id),'a real actor at the same foot position suppresses the resident');
+assert.ok(!R.items(geo,100,[{x:overlapAnchor.x+8,y:overlapAnchor.y-18}]).some(e=>e.id===overlapAnchor.id),'overlapping head and clothing bounds also keep the real actor clear');
+assert.ok(R.items(geo,100,[{x:overlapAnchor.x+40,y:overlapAnchor.y}]).some(e=>e.id===overlapAnchor.id),'distant figures do not hide ambience');
+assert.ok(R.items(geo,100,[{x:NaN,y:overlapAnchor.y},null]).some(e=>e.id===overlapAnchor.id),'invalid optional snapshots cannot hide residents');
+assert.ok(R.items(geo,100,[]).some(e=>e.id===overlapAnchor.id),'the resident returns at its original anchor when the space clears');
+assert.equal(JSON.stringify(blockers),blockerBefore,'no real position is changed or reserved');
+
 const cv=createCanvas(680,250),g=cv.getContext('2d');
 const hash=()=>crypto.createHash('sha256').update(cv.toBuffer('image/png')).digest('hex');
 function paint(time=100,options) {
