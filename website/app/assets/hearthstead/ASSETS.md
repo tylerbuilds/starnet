@@ -7,13 +7,18 @@ These files were added for Tyler's visual fork on 16 October 2026.
 | `countryside.png` | Original illustration generated with the built-in Codex ImageGen tool; no reference images |
 | `meadow.png` | Original ground texture generated with the built-in Codex ImageGen tool; no reference images |
 | `round-door.svg` | Original geometric round-door and leaf emblem authored in this fork |
+| `../../app/hearthstead-people.js` | Original Canvas character artwork, with continuous distance-driven joint animation and six clothing/hair/skin palettes |
 | `Caladea-Regular.ttf`, `Caladea-Bold.ttf`, `Caladea-Italic.ttf` | Fedora's `google-crosextra-caladea-fonts` package; Apache License 2.0, retained in `FONT-LICENSE.txt` |
 
 The visual direction is cosy pastoral fantasy. No film stills, franchise logos,
-character portraits or existing location artwork were used as references. Existing
-StarNet sprites and props retain the upstream notices; this pass changes the
-interface, starter materials and backdrop, rather than replacing every character
-animation or prop. Keep the upstream `LICENSE` and `NOTICE.md` with the project.
+character portraits or existing location artwork were copied into this fork.
+Drive samples were inspected separately for suitability; the new villagers are
+drawn in code, without traced or extracted pack artwork. Existing StarNet sprites
+and props retain the upstream notices. Countryside view replaces the default
+cadet family visually; other selected characters keep their upstream art.
+Original view restores the cadet renderer. Keep the upstream `LICENSE` and
+`NOTICE.md` with the project. Paid asset source files and their review copies
+remain outside the public checkout.
 
 ## Countryside prompt
 

@@ -3,6 +3,7 @@
 'use strict';
 const AgentPortraits = (() => {
   const cache = new Map();
+  const painted = new WeakMap(), seen = new Map();
   function crop(set) {
     if (cache.has(set)) return cache.get(set);
     const promise = new Promise(resolve => {
@@ -28,6 +29,15 @@ const AgentPortraits = (() => {
   }
   function paint(img, agent) {
     if (!img) return;
+    painted.set(img, agent);
+    if (typeof HearthsteadPeople !== 'undefined' && HearthsteadPeople.matches(agent)) {
+      const key = 'hearthstead-' + HearthsteadPeople.variant(agent);
+      if (img.dataset.portraitSet !== key) {
+        img.dataset.portraitSet = key;
+        img.src = HearthsteadPeople.portrait(agent); img.hidden = false;
+      }
+      return;
+    }
     const skins = typeof DATA !== 'undefined' ? DATA.SKINS : null;
     const skin = agent && skins && ((agent.id === 'ULTRON' && skins.ultron) || skins[agent.skin] || skins[DATA.DEFAULT_SKIN]);
     const set = skin && skin.set;
@@ -63,7 +73,7 @@ const AgentPortraits = (() => {
     // 1:1 blit of the master. A missing/zero scale falls back to the old 3× rather than dividing by zero.
     const sc = (typeof SPRITES.bodyScale === 'function') ? SPRITES.bodyScale({ id: a.id, skin: a.skin }) : 0;
     bctx.scale(sc > 0 ? 1 / sc : 3, sc > 0 ? 1 / sc : 3);
-    SPRITES.drawBody(bctx, { id: a.id, skin: a.skin, px: 0, py: 0, dir: 'south', color: a.color, state: 'idle', sitting: false, working: false, phase: 0, noShadow: true }, nowMs);
+    SPRITES.drawBody(bctx, { id: a.id, agentId: a.agentId, skin: a.skin, px: 0, py: 0, dir: 'south', color: a.color, state: 'idle', sitting: false, working: false, phase: 0, noShadow: true }, nowMs);
     bctx.restore();
     const d = bctx.getImageData(0, 0, BW, BH).data;
     let minX = BW, minY = BH, maxX = 0, maxY = 0, any = false;
@@ -106,7 +116,10 @@ const AgentPortraits = (() => {
   const thumbs = new Map();    // body key @ w×h @ device scale -> PNG data URL
   const pending = new Map();   // body key -> agent (a skin still loading)
   let retryTimer = 0, retries = 0;
-  function bodyKey(a) { return String((a && a.id === 'ULTRON') ? 'ULTRON' : ((a && a.skin) || (typeof DATA !== 'undefined' && DATA.DEFAULT_SKIN) || 'default')).replace(/[^\w.-]/g, '_'); }
+  function bodyKey(a) {
+    if (typeof HearthsteadPeople !== 'undefined' && HearthsteadPeople.matches(a)) return 'hearthstead-' + HearthsteadPeople.variant(a);
+    return String((a && a.id === 'ULTRON') ? 'ULTRON' : ((a && a.skin) || (typeof DATA !== 'undefined' && DATA.DEFAULT_SKIN) || 'default')).replace(/[^\w.-]/g, '_');
+  }
   function devScale() {
     const dpr = (typeof window !== 'undefined' && window.devicePixelRatio) || 1;
     const z = (typeof U !== 'undefined' && U.uiZoom) ? U.uiZoom() : 1;
@@ -153,6 +166,8 @@ const AgentPortraits = (() => {
   const escA = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   function inner(url, w, h) { return url ? '<img src="' + url + '" width="' + w + '" height="' + h + '" alt="" draggable="false">' : SIL; }
   function thumbHTML(a, w, h, cls) {
+    const person = a ? String(a.agentId || a.id || '') + '|' + String(a.skin || '') : '';
+    if (a) seen.set(person, { id: a.id, agentId: a.agentId, skin: a.skin, color: a.color });
     w = Math.max(8, Math.round(+w || 34)); h = Math.max(8, Math.round(+h || 42));
     const url = a ? thumbURL(a, w, h) : null;
     if (a && !url) want(a);
@@ -160,7 +175,7 @@ const AgentPortraits = (() => {
     // many pixels, so it lands 1:1 instead of being resampled by a fraction of a pixel
     const dev = devScale(), bw = Math.round(w * dev) / dev, bh = Math.round(h * dev) / dev;
     return '<span class="agt' + (cls ? ' ' + escA(cls) : '') + (url ? '' : ' agt-wait') + '" style="width:' + +bw.toFixed(3) + 'px;height:' + +bh.toFixed(3) + 'px"'
-      + (a ? ' data-agt="' + escA(bodyKey(a)) + '" data-agt-w="' + w + '" data-agt-h="' + h + '"' : '') + ' aria-hidden="true">' + inner(url, w, h) + '</span>';
+      + (a ? ' data-agt="' + escA(bodyKey(a)) + '" data-agt-person="' + escA(person) + '" data-agt-w="' + w + '" data-agt-h="' + h + '"' : '') + ' aria-hidden="true">' + inner(url, w, h) + '</span>';
   }
   // fill every silhouette still waiting on this skin, wherever it is in the document. False = not drawable yet (a
   // set can report loaded a beat before its first frame draws) — the caller schedules a retry.
@@ -197,6 +212,17 @@ const AgentPortraits = (() => {
       if (pending.size) schedule(); else retries = 0;
     }, Math.min(2000, 150 * (retries + 1)));
   }
+  if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('hearthstead:appearance', () => {
+    crops.clear(); thumbs.clear(); pending.clear(); retries = 0;
+    document.querySelectorAll('img[data-portrait-set]').forEach(img => { const a = painted.get(img); if (a) paint(img, a); });
+    document.querySelectorAll('.agt[data-agt]').forEach(n => {
+      const a = seen.get(n.dataset.agtPerson); if (!a) return;
+      const bk = bodyKey(a), w = +n.dataset.agtW, h = +n.dataset.agtH;
+      n.dataset.agt = bk;
+      const url = thumbURL(a, w, h); n.innerHTML = inner(url, w, h);
+      n.classList.toggle('agt-wait', !url); if (!url) want(a);
+    });
+  });
   return { paint, renderBody, thumbHTML, fitPlan, _thumbKeys: () => Array.from(thumbs.keys()) };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = AgentPortraits;

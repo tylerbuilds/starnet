@@ -24,7 +24,7 @@ const mime = {
   '.ttf': 'font/ttf', '.wav': 'audio/wav', '.mp3': 'audio/mpeg',
   '.ogg': 'audio/ogg', '.mp4': 'video/mp4', '.webm': 'video/webm'
 };
-const previewNotice = '<aside aria-label="Visual preview" style="position:fixed;bottom:4px;left:50%;transform:translateX(-50%);z-index:2147483647;max-width:95vw;white-space:nowrap;padding:5px 12px;border:1px solid #a5ad86;border-radius:16px;background:#f8f0db;color:#3f5636;font:11px system-ui;box-shadow:0 2px 8px #263e2420">Sample world · Agent actions off <a href="/?scene=workspace" style="color:inherit;margin-left:10px">Workspace</a> <a href="/?scene=welcome" style="color:inherit;margin-left:8px">Welcome</a></aside>';
+const previewNotice = '<aside aria-label="Visual preview" style="position:fixed;bottom:4px;left:50%;transform:translateX(-50%);z-index:2147483647;max-width:95vw;width:max-content;text-align:center;padding:5px 12px;border:1px solid #a5ad86;border-radius:16px;background:#f8f0db;color:#3f5636;font:11px system-ui;box-shadow:0 2px 8px #263e2420">Sample world · Agent actions off <a href="/?scene=workspace" style="color:inherit;margin-left:10px">Workspace</a> <a href="/?scene=welcome" style="color:inherit;margin-left:8px">Welcome</a> <a href="/dev/hearthstead-villagers.html" style="color:inherit;margin-left:8px">Villagers</a></aside>';
 
 function reply(req, res, status, body, type = 'text/plain; charset=utf-8') {
   res.writeHead(status, {

@@ -62,7 +62,8 @@ const SPRITES = (() => {
     return (b && b.id === 'ULTRON') ? (DATA.SKINS.ultron?.set || 'ultron')
       : ((DATA.SKINS[b && b.skin] && DATA.SKINS[b.skin].set) || DATA.SKINS[DATA.DEFAULT_SKIN].set);
   }
-  function bodyScale(b) { return drawScaleFor(setForBody(b)); }
+  const countrysideBody = b => typeof HearthsteadPeople !== 'undefined' && HearthsteadPeople.matches(b);
+  function bodyScale(b) { return countrysideBody(b) ? HearthsteadPeople.scale : drawScaleFor(setForBody(b)); }
   function isReviewSet(set) { return /^(approved|readability|industrial)_/.test(set); }
 
   /* foot-line measurement — every PixelLab master leaves transparent padding BELOW the feet
@@ -489,6 +490,7 @@ const SPRITES = (() => {
 
   /* main draw: foot-anchored at (x, y) */
   function drawBody(ctx, b, nowMs, appearance) {
+    if (countrysideBody(b)) return HearthsteadPeople.draw(ctx, b, nowMs, appearance);
     const reduced = !!(appearance && appearance.reducedMotion);
     const light = bodyLight(appearance && appearance.light);
     const set = setForBody(b);
@@ -746,7 +748,9 @@ const SPRITES = (() => {
       // drawings. The outgoing pose now fades out beneath the incoming one for POSE_FADE_MS,
       // riding the body's position, so a turn reads as a rotation instead of a swap. Frames
       // WITHIN one walk cycle never dissolve (that smears the legs); reduced motion never fades.
-      const prev = b._poseLast, fadeable = !reduced && !b.noShadow && prev && prev.key !== key
+      // A theme renderer may report geometry without a bitmap. Only native
+      // sprite poses can enter the bitmap dissolve when switching back.
+      const prev = b._poseLast, fadeable = !reduced && !b.noShadow && prev && prev.f && prev.key !== key
         && nowMs - prev.at < 200 && Math.hypot(b.px - prev.px, b.py - prev.py) < 6;
       if (fadeable) b._poseFade = { f: prev.f, ox: prev.x - prev.px, oy: prev.y - prev.py, w: prev.w, h: prev.h, at: nowMs };
       const fade = b._poseFade, ft = fade && !reduced ? (nowMs - fade.at) / POSE_FADE_MS : 1;
@@ -812,8 +816,8 @@ const SPRITES = (() => {
     return picked && picked.set ? picked.set : '';
   }
 
-  function ensureSkin(skin) { return loadSet(setForSkin(skin)); }
-  function isSkinReady(skin) { return loadedSets.has(setForSkin(skin)); }
+  function ensureSkin(skin) { return countrysideBody({ skin }) ? Promise.resolve(true) : loadSet(setForSkin(skin)); }
+  function isSkinReady(skin) { return countrysideBody({ skin }) || loadedSets.has(setForSkin(skin)); }
 
   async function init() {
     loading = true;
@@ -849,5 +853,5 @@ const SPRITES = (() => {
   }
 
   return { init, drawBody, groundShadow, ensureSkin, isSkinReady, bodyScale, bodyAppearanceStats, setForBody,
-    get ready() { return ready; }, get loading() { return loading; } };
+    get ready() { return ready || (typeof HearthsteadPeople !== 'undefined' && HearthsteadPeople.enabled()); }, get loading() { return loading; } };
 })();

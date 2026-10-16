@@ -14,6 +14,8 @@ Rowan, Moss and Wren, and their timber rooms are synthetic design fixtures. **We
 opens the illustrated screen; **Explore the world** goes straight to the sample rooms,
 without signing in, creating an agent or connecting a key. **Workspace** also opens
 the sample world directly at <http://127.0.0.1:8087/?scene=workspace>.
+**Villagers** opens the [character preview](http://127.0.0.1:8087/dev/hearthstead-villagers.html),
+where you can change their direction and walking pace without connecting a key.
 API writes are refused, and the preview never starts an engine, reads the running
 Station's workspace or contacts a provider. Saved crew, live work and provider controls
 need the real Station. Preview browser data uses a separate namespace.
@@ -34,6 +36,14 @@ STARNET_VISUAL_PORT=8088 npm run preview:visuals
 
 Use **Original view** in the bottom dock to compare the original interface, and
 **Countryside view** to return. This stores one local appearance preference.
+In Countryside view, default cadets wear original halfling artwork: curly hair,
+linen shirts, waistcoats, rolled breeches and bare feet. Their joints move
+continuously with distance travelled; collisions stop the gait, standing feet
+stay planted, and reduced motion pauses the decorative animation. The crew rail,
+conversation and dossier show the same villagers. Other deliberately selected
+character skins keep their artwork. Original view restores the cadet sprites.
+The countryside skin also bypasses CRT scanlines and distortion through StarNet's
+existing display flag, including its matching pointer-coordinate conversion.
 New stations start with a timber study and a meadow backdrop. Imported station
 layouts and explicit saved appearance settings keep their own values.
 
@@ -41,6 +51,8 @@ The skin preserves the existing controls and their handlers. Runtime behaviour,
 permissions, schedules and provider integrations stay with StarNet. Preserve the
 existing [licence](LICENSE) and [asset notices](NOTICE.md). The [Hearthstead asset notes](frontend/assets/hearthstead/ASSETS.md)
 record the generated artwork, prompts and locally hosted font licence.
+The villagers are original Canvas artwork in `frontend/app/hearthstead-people.js`.
+Paid Drive art packs are not bundled in this public source checkout.
 
 ## Keep the current Station as the working runtime
 

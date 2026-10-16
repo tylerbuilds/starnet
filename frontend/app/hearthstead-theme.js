@@ -7,6 +7,7 @@
   const root = document.documentElement;
   root.dataset.skin = enabled ? 'hearthstead' : 'classic';
   document.addEventListener('DOMContentLoaded', function () {
+    const originalNoScan = document.body.classList.contains('no-scan');
     const start = document.getElementById('sp-press');
     const originalStart = start ? start.textContent : '';
     const toggle = document.createElement('button');
@@ -16,12 +17,16 @@
     toggle.title = 'Switch between the countryside skin and the original StarNet interface';
     function apply() {
       root.dataset.skin = enabled ? 'hearthstead' : 'classic';
+      // The same existing flag controls the canvas post-process AND its inverse
+      // pointer mapping. Keep the artwork clear and the controls aligned.
+      document.body.classList.toggle('no-scan', enabled || originalNoScan);
       document.title = enabled ? 'Hearthstead · Your quiet corner of the world' : 'StarNet';
       toggle.textContent = enabled ? 'Original view' : 'Countryside view';
       toggle.setAttribute('aria-pressed', String(enabled));
       if (start) start.textContent = window.__HEARTHSTEAD_VISUAL_PREVIEW__
         ? 'Explore the world  →'
         : enabled ? 'Open the garden gate  →' : originalStart;
+      document.dispatchEvent(new Event('hearthstead:appearance'));
     }
     toggle.addEventListener('click', function () {
       enabled = !enabled;

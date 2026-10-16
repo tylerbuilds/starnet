@@ -2700,6 +2700,7 @@ const App = (() => {
       b.title = sk.name || id; b.setAttribute('aria-pressed', String(id === pickedSkin));
       const img = document.createElement('img');
       img.src = 'assets/sprites/' + sk.set + '/rot_south.png';
+      if (typeof HearthsteadPeople !== 'undefined' && HearthsteadPeople.matches({ skin: id })) img.src = HearthsteadPeople.portrait({ skin: id });
       img.alt = sk.name || id; img.draggable = false;
       b.appendChild(img);
       b.onclick = () => {

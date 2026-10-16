@@ -17,6 +17,7 @@ const SkinStage = (() => {
   let stages = [];              // live stages: { img, name, frames, ix, last }
   let current = null;           // the most recent mount — the target of the module-level show()
   let looping = false;
+  const motionPreference = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 
   // the frames to play for a set: prefer the south-facing walk cycle, fall back to the idle
   // rotation, then the bare still — straight from the manifest, so the demo matches the floor.
@@ -32,9 +33,12 @@ const SkinStage = (() => {
   function showOn(st, id) {
     const sk = (typeof DATA !== 'undefined' && DATA.SKINS) ? DATA.SKINS[id] : null;
     if (!st || !sk) return;
+    st.skin = id;
     st.ix = 0;
-    st.frames = frameList(sk.set).map(src => { const im = new Image(); im.src = src; return im; });
-    if (st.name) st.name.textContent = sk.name || id;
+    const village = typeof HearthsteadPeople !== 'undefined' && HearthsteadPeople.matches({ skin: id });
+    const sources = village ? Array.from({ length: 24 }, (_, i) => HearthsteadPeople.portrait({ skin: id }, i / 24 * HearthsteadPeople.cycle)) : frameList(sk.set);
+    st.frames = sources.map(src => { const im = new Image(); im.src = src; return im; });
+    if (st.name) st.name.textContent = village ? 'Hearthstead villager' : sk.name || id;
     if (st.img && st.frames[0]) st.img.src = st.frames[0].src;
   }
 
@@ -47,7 +51,9 @@ const SkinStage = (() => {
       for (const st of stages) {
         if (!st.img || !st.img.isConnected) continue;
         live.push(st);
-        if (st.img.offsetParent && st.frames.length > 1 && now - st.last > 120) {
+        const village = typeof HearthsteadPeople !== 'undefined' && HearthsteadPeople.matches({ skin: st.skin });
+        const reduced = !!(motionPreference && motionPreference.matches);
+        if (st.img.offsetParent && !reduced && st.frames.length > 1 && now - st.last > (village ? 1000 / 24 : 120)) {
           st.last = now;
           st.ix = (st.ix + 1) % st.frames.length;
           const f = st.frames[st.ix];
@@ -86,6 +92,8 @@ const SkinStage = (() => {
   // legacy module-level show(): drives the stage that mounted last. Kept for call sites that
   // own the only stage on screen; anything that can share the screen should hold mount()'s handle.
   function show(id) { showOn(current, id); }
+
+  document.addEventListener('hearthstead:appearance', () => { for (const st of stages) if (st.skin) showOn(st, st.skin); });
 
   return { mount, show, frameList };
 })();
