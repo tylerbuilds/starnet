@@ -19,7 +19,7 @@ const HearthsteadRealm = (() => {
   function normalise(raw) {
     const r=raw&&typeof raw==='object'?raw:{};
     const mode=['village','orthanc','classic'].includes(r.mode)?r.mode:'village';
-    return { mode, overseer:Object.prototype.hasOwnProperty.call(PROFILES,r.overseer)?r.overseer:mode==='orthanc'?'sauron':'gandalf',
+    return { mode, lastRealm:['village','orthanc'].includes(r.lastRealm)?r.lastRealm:mode==='orthanc'?'orthanc':'village', overseer:Object.prototype.hasOwnProperty.call(PROFILES,r.overseer)?r.overseer:mode==='orthanc'?'sauron':'gandalf',
       villageBackground:typeof r.villageBackground==='string'&&/^[\w-]{1,40}$/.test(r.villageBackground)?r.villageBackground:'map-1313',
       orthancBackground:['ash','custom'].includes(r.orthancBackground)?r.orthancBackground:'ash',
       mapSize:Math.max(800,Math.min(2400,Number(r.mapSize)||1400)), atmosphere:r.atmosphere!==false, cottages:r.cottages!==false,
@@ -28,11 +28,25 @@ const HearthsteadRealm = (() => {
   let saved=null;
   try { saved=JSON.parse(localStorage.getItem(KEY)||'null'); } catch (_) {}
   if(!saved)try{if(localStorage.getItem('hearthstead.appearance')==='classic')saved={mode:'classic'};}catch(_){}
-  let state=normalise(saved), lastMode=state.mode==='classic'?'village':state.mode;
+  let state=normalise(saved), lastMode=state.mode==='classic'?state.lastRealm:state.mode;
   let catalog={backgrounds:[],icons:[]},customURL='',customPresent=false;
   const images=new Map();
   const current=()=>({...state}),active=()=>state.mode!=='classic',dark=()=>state.mode==='orthanc',profile=()=>PROFILES[state.overseer];
   const room=kind=>{const p=Object.prototype.hasOwnProperty.call(ROOMS,kind)?ROOMS[kind]:ROOMS.hab;return {...p,label:dark()?p.orthanc:p.village,description:dark()?p.darkDetail:p.detail};};
+  function isLead(body){
+    const id=body&&(body.agentId||body.id);
+    if(!id)return false;
+    // World bodies and portraits share stable roster ids. Never infer an agent
+    // from their name, current COMMS focus or saved skin, and never change it.
+    try{
+      if(typeof App!=='undefined'&&typeof App.agents==='function'){
+        const roster=App.agents();
+        const lead=roster.find(a=>a.role==='orchestrator')||roster.find(a=>a.id==='agent');
+        if(lead)return id===lead.id;
+      }
+    }catch(_){ /* App may still be initialising its skin picker. */ }
+    return id==='agent';
+  }
   function announce(reason){
     if(typeof document==='undefined')return;
     document.documentElement.dataset.skin=state.mode==='classic'?'classic':dark()?'orthanc':'hearthstead';
@@ -40,7 +54,7 @@ const HearthsteadRealm = (() => {
     document.dispatchEvent(new CustomEvent('hearthstead:realm',{detail:{...state,reason}}));
   }
   function update(patch,reason='setting'){
-    state=normalise({...state,...patch});if(state.mode!=='classic')lastMode=state.mode;
+    state=normalise({...state,...patch});if(state.mode!=='classic')lastMode=state.mode;state.lastRealm=lastMode;
     try{localStorage.setItem(KEY,JSON.stringify(state));localStorage.setItem('hearthstead.appearance',state.mode==='classic'?'classic':'hearthstead');}catch(_){}
     announce(reason);return current();
   }
@@ -101,6 +115,6 @@ const HearthsteadRealm = (() => {
   if(typeof document!=='undefined'){document.documentElement.dataset.skin=state.mode==='classic'?'classic':dark()?'orthanc':'hearthstead';document.documentElement.dataset.overseer=state.overseer;}
   let worldSize={width:900,height:520};
   const setWorldSize=(width,height)=>{if(width>0&&height>0)worldSize={width,height};};
-  return {current,active,dark,profile,room,update,setMode,toggleClassic,background,backgroundURL,iconURL,image,getCatalog,importBackground,initArt,PROFILES,ROOMS,normalise,setWorldSize,worldSize:()=>worldSize};
+  return {current,active,dark,profile,room,isLead,update,setMode,toggleClassic,background,backgroundURL,iconURL,image,getCatalog,importBackground,initArt,PROFILES,ROOMS,normalise,setWorldSize,worldSize:()=>worldSize};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=HearthsteadRealm;

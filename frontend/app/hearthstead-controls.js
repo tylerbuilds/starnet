@@ -1,29 +1,18 @@
-/* Appearance controls; explicit overseer choices use StarNet's own agent setters. */
+/* Browser-local appearance controls. Agent configuration stays with StarNet. */
 'use strict';
 const HearthsteadControls = (() => {
   const R=HearthsteadRealm;
   let dialog,openButton,hud,baseBackdrop=null,lastMode='',galleryKey='';
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const $=id=>document.getElementById(id);
-  function leader(){
-    if(typeof App==='undefined')return null;
-    const roster=App.agents();return roster.find(a=>a.role==='orchestrator')||roster.find(a=>a.id==='agent');
-  }
-  function applyOverseer(){
-    const a=leader(),p=R.profile();if(!a)return false;
-    if(a.name!==p.name&&!App.agentConfig.setName(a.id,p.name))return false;
-    if(a.skin!==p.skin&&!App.agentConfig.setSkin(a.id,p.skin))return false;
-    if(a.personaId!==p.id&&!App.agentConfig.setPersona(a.id,p.id))return false;
-    return true;
-  }
   function message(text){if($('hs-realm-status'))$('hs-realm-status').textContent=text;}
   function chooseProfile(id){
     if(!Object.prototype.hasOwnProperty.call(R.PROFILES,id))return;
     R.update({overseer:id},'overseer');
-    const ok=applyOverseer();message(ok?R.profile().name+' is your overseer.':R.profile().name+' will greet you when you enter your world.');
+    message(R.profile().name+' watches over your world. Your agent settings stay as you chose them.');
   }
   function chooseMode(mode){
-    R.setMode(mode);applyOverseer();message(mode==='orthanc'?'The dark tower is yours.':'Welcome back to the village.');
+    R.setMode(mode);message(mode==='orthanc'?'The dark tower is yours.':'Welcome back to the village.');
   }
   function visit(kind){
     const st=typeof App!=='undefined'&&App.station(),rooms=st&&st.serialize().rooms;
@@ -88,7 +77,7 @@ const HearthsteadControls = (() => {
     dialog=document.createElement('dialog');dialog.id='hs-realm-dialog';dialog.setAttribute('aria-labelledby','hs-realm-title');
     dialog.innerHTML='<header class="hs-realm-head"><div><p id="hs-realm-kicker"></p><h2 id="hs-realm-title"></h2></div><button type="button" id="hs-realm-close" aria-label="Close realm settings">×</button></header>'+
       '<div class="hs-realm-body"><div class="hs-realm-modes" role="group" aria-label="Realm"><button type="button" data-realm-mode="village">The village <small>Green hills & good company</small></button><button type="button" data-realm-mode="orthanc">Orthanc mode <small>Dark iron & orc industry</small></button></div>'+
-      '<section><h3>Who watches over your world?</h3><p class="hs-help">Choose a face and a personality for your lead agent.</p><div class="hs-overseers">'+Object.values(R.PROFILES).map(p=>'<button type="button" data-overseer="'+p.id+'" aria-pressed="false"><span class="hs-character-art"><img src="'+p.image+'" alt="'+p.name+'" width="160" height="240"></span><strong>'+p.name+'</strong><span class="hs-character-title">'+p.title+'</span><small>'+p.tone+'</small><q>'+p.line+'</q></button>').join('')+'</div></section>'+
+      '<section><h3>Who watches over your world?</h3><p class="hs-help">Choose your lead agent\'s appearance. Their name, personality, voice and permissions stay as you chose them. To change personality, use the agent\'s normal configuration.</p><div class="hs-overseers">'+Object.values(R.PROFILES).map(p=>'<button type="button" data-overseer="'+p.id+'" aria-pressed="false"><span class="hs-character-art"><img src="'+p.image+'" alt="'+p.name+'" width="160" height="240"></span><strong>'+p.name+'</strong><span class="hs-character-title">'+p.title+'</span><small>'+p.tone+'</small><q>'+p.line+'</q></button>').join('')+'</div></section>'+
       '<section><h3>A place to call your own</h3><p class="hs-help">Choose a village map or bring your own picture.</p><div id="hs-backgrounds" class="hs-backgrounds"></div><div class="hs-import-row"><button type="button" id="hs-import">Use your own image</button><span class="hs-help">PNG, JPEG or WebP · saved in this browser</span><input type="file" id="hs-background-file" accept="image/png,image/jpeg,image/webp" hidden></div><label class="hs-range">Map scale <input type="range" id="hs-map-size" min="800" max="2400" step="50"></label></section>'+
       '<section><h3>Every room has a story</h3><p class="hs-help">Visit a room to take a closer look.</p><div class="hs-rooms">'+Object.keys(R.ROOMS).map(kind=>'<button type="button" data-room-kind="'+kind+'"><span class="hs-room-icon"><img alt="" hidden><span aria-hidden="true">◇</span></span><span><strong></strong><small></small></span><span aria-hidden="true">↗</span></button>').join('')+'</div></section>'+
       '<section class="hs-little-details"><h3>The little details</h3><label><input type="checkbox" id="hs-cottages"> Garden edges & lanterns</label><label><input type="checkbox" id="hs-atmosphere"> Floating pollen & drifting embers</label><div class="hs-sound-row"><button type="button" id="hs-sound" aria-pressed="false">Turn on ambient sound</button><label class="hs-range">Volume <input type="range" id="hs-volume" min="0" max="40" step="1"></label></div><p class="hs-help">Birdsong & soft wind in the village. Low furnaces & distant hammers in Orthanc.</p></section>'+
@@ -120,9 +109,6 @@ const HearthsteadControls = (() => {
     document.addEventListener('hearthstead:sound',syncSound);
     function worldReady(){
       baseBackdrop=null;appearance();
-      // Only the synthetic fixture follows browser-local choices on every boot.
-      // A real saved crew is changed only by the user's explicit selection.
-      if(window.__HEARTHSTEAD_VISUAL_PREVIEW__&&R.active())applyOverseer();
       if(window.__HEARTHSTEAD_VISUAL_PREVIEW__)setTimeout(()=>{
         if(typeof World==='undefined')return;World.frameReviewRoom(null,true);
         for(const [id,x,y]of [['agent',34,7],['rowan',9,8],['moss',57,8],['wren',12,26],['bryn',36,26],['fern',59,26]])World._dbgReviewWalk(id,x,y);
@@ -134,5 +120,5 @@ const HearthsteadControls = (() => {
     if($('screen-game')&&$('screen-game').classList.contains('active'))worldReady();
   }
   document.addEventListener('DOMContentLoaded',mount,{once:true});
-  return {applyOverseer,chooseProfile,chooseMode,visit};
+  return {chooseProfile,chooseMode,visit};
 })();

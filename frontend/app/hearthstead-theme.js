@@ -1,4 +1,4 @@
-/* Display skin only; overseer choices use the existing agent configuration. */
+/* Display skin only; agent configuration is independent of appearance. */
 'use strict';
 (function () {
   document.addEventListener('DOMContentLoaded', function () {

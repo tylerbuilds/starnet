@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto');
 const {createCanvas}=require('@napi-rs/canvas');
 const root={dataset:{skin:'hearthstead'}},motion={matches:false};
-const realm={active:()=>root.dataset.skin!=='classic',dark:()=>root.dataset.skin==='orthanc',
+const realm={isLead:()=>false,active:()=>root.dataset.skin!=='classic',dark:()=>root.dataset.skin==='orthanc',
   profile:()=>({id:'gandalf'}),PROFILES:Object.fromEntries(['gandalf','elrond','sauron'].map(id=>[id,{id}])),
   current:()=>({cottages:true}),iconURL:()=>{throw new Error('World scenery must not load an icon pack.');}};
 const s=vm.createContext({console,HearthsteadRealm:realm,matchMedia:()=>motion,

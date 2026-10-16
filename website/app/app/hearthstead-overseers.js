@@ -5,8 +5,8 @@ const HearthsteadOverseers = (() => {
   const SCALE=.25,CYCLE=22,TAU=Math.PI*2;
   const enabled=()=>typeof HearthsteadRealm!=='undefined'&&HearthsteadRealm.active();
   const named=skin=>/^hs_(gandalf|elrond|sauron)$/.test(String(skin||''));
-  const matches=b=>enabled()&&!!b&&(named(b.skin)||b.id==='ULTRON');
-  const profile=b=>HearthsteadRealm.PROFILES[String(b.skin||'').replace(/^hs_/,'')]||HearthsteadRealm.profile();
+  const matches=b=>enabled()&&!!b&&(named(b.skin)||b.id==='ULTRON'||HearthsteadRealm.isLead(b));
+  const profile=b=>HearthsteadRealm.isLead(b)||b.id==='ULTRON'?HearthsteadRealm.profile():HearthsteadRealm.PROFILES[String(b.skin||'').replace(/^hs_/,'')]||HearthsteadRealm.profile();
   const colors={
     gandalf:{cloth:'#8d9289',shade:'#575f58',lining:'#bac0af',trim:'#d2c9aa',skin:'#dec3a0',hair:'#d8d5bf',boot:'#63513b'},
     elrond:{cloth:'#53827b',shade:'#2e514e',lining:'#e0d7b6',trim:'#d1ba72',skin:'#dec09e',hair:'#383831',boot:'#514b3a'},

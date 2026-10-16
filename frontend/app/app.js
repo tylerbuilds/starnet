@@ -17,8 +17,8 @@ const App = (() => {
   let resumingSaved = null;   // a save awaiting a re-entered key
   const ORCH_COLOR = '#ffd34a';   // the Orchestrator's suit tint — gold marks the lead (same gold as SUITS' last entry). No color picker any more (skins are the visual identity); summoned crew cycle SUITS.
   let pickedColor = ORCH_COLOR;
-  let pickedSkin = typeof HearthsteadRealm !== 'undefined' && HearthsteadRealm.active() ? HearthsteadRealm.profile().skin : (typeof DATA !== 'undefined' && DATA.DEFAULT_SKIN) || 'bear';
-  let pickedPersona = typeof HearthsteadRealm !== 'undefined' && HearthsteadRealm.active() ? HearthsteadRealm.profile().id : (typeof Personas !== 'undefined') ? Personas.DEFAULT_ID : 'professional';
+  let pickedSkin = (typeof DATA !== 'undefined' && DATA.DEFAULT_SKIN) || 'bear';   // the sprite set the new agent will wear
+  let pickedPersona = (typeof Personas !== 'undefined') ? Personas.DEFAULT_ID : 'professional';
   let pickedTraits = {};        // the VOICE & MANNER fine-tune dials (warmth/humor/formality/length + emoji/blunt) — only set keys contribute prompt text
   let pickedCustomVoice = '';   // the Commander's free-text "in their own words" voice note (optional)
   let pickedApproval = 'ask';   // the APPROVAL mode — 'ask' (consent-gated) | 'full' (auto-approve). Drives the REAL consent broker (sidecar bypass), not a cosmetic toggle.

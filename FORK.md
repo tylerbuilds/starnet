@@ -39,10 +39,10 @@ Open **Your realm** in the bottom dock, or the small star above the world, to cu
 - **The village** has timber rooms, halfling neighbours, garden edges and village maps.
 - **Orthanc mode** has a painted industrial fortress, iron interiors, ember effects,
   Sauron and orc workers. Every room type has its own palette, furnishings and name.
-- Choose **Gandalf**, **Elrond** or **Sauron** as overseer. This explicitly changes the
-  lead agent's name, skin and personality through StarNet's existing configuration;
-  other crew members and permission settings keep their values. Custom voice tuning
-  also keeps its values. The personality profiles are available in the normal picker.
+- Choose **Gandalf**, **Elrond** or **Sauron** as the lead agent's visual overseer.
+  Realm choices stay in this browser. Names, saved skins, personalities, voice,
+  models and permissions keep their values, including when you switch to Orthanc.
+  The optional personality profiles remain available separately in the normal agent picker.
 - Select a map, adjust its scale, or **Use your own image**. PNG, JPEG and WebP files
   are resized locally and stored in this browser's IndexedDB. Village and Orthanc
   remember their chosen backgrounds separately. Importing replaces the shared custom
@@ -66,8 +66,9 @@ remain in the crew rail and realm editor. The world body never bobs or stretches
 while standing, and the normal skin preview plays its actual walking poses.
 The countryside skin also bypasses CRT scanlines and distortion through StarNet's
 existing display flag, including its matching pointer-coordinate conversion.
-New stations start with a timber study and a meadow backdrop. Imported station
-layouts and explicit saved appearance settings keep their own values.
+The realm is drawn over the existing station. New-agent and station defaults,
+saved layouts and display preferences keep their upstream values. **Original view**
+restores the saved backdrop and existing character presentation.
 
 The skin preserves the existing controls and their handlers. Execution,
 permissions, schedules and provider integrations stay with StarNet. Preserve the
@@ -110,10 +111,11 @@ additional local integrations and remains the working runtime. Starting `npm sta
 here would start this fork's sidecar; the visual preview is the appropriate command
 while that Station is running.
 
-To use the finished design with the current Station, review and integrate the
-frontend changes through its existing deployment workflow, then verify the real
-crew, saved layout, settings and agent controls. The static preview does not prove
-that integration. Desktop packaging follows the upstream [source guide](README.md#run-from-source)
+Prepare a separate integration branch based on the current Station and merge this
+visual branch into it. Keep private Zeus code in that private branch; only the
+portable visual branch belongs on the public fork. Review the small shared renderer
+hooks after each upstream merge. Before deployment, verify the real crew, saved
+layout, settings and agent controls. The static preview does not prove that live integration. Desktop packaging follows the upstream [source guide](README.md#run-from-source)
 when a desktop build is needed.
 
 ## Save and push the branch

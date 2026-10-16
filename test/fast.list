@@ -861,6 +861,7 @@ test/backdrop-bake.test.js
 test/hearthstead-backdrop.test.js
 test/hearthstead-people.test.js
 test/hearthstead-realms.test.js
+test/hearthstead-integration.test.js
 test/hearthstead-grounding.test.js
 test/glass-comms.test.cjs
 test/glass-approval.test.cjs
