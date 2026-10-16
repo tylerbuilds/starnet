@@ -12,7 +12,7 @@ const HearthsteadRealm = (() => {
     bridge: { village:'The council hall', orthanc:'The war room', detail:'A council table, maps and silver-green stone.', darkDetail:'A tactical table, standards and ember-lit stone.', icon:'guard-tower', color:'#819585', darkColor:'#444143' },
     lab: { village:'The apothecary', orthanc:'The alchemy works', detail:'Herbs, glass bottles, brass instruments and cool tiles.', darkDetail:'Smoky glass, green reagents and iron benches.', icon:'timber-frame-house', color:'#779d8b', darkColor:'#3b4a3e' },
     factory: { village:'The forge', orthanc:'The great foundry', detail:'Warm copper, an anvil, tools and a working hearth.', darkDetail:'Grimy steel, furnaces, hot slag and drifting embers.', icon:'forge-house', color:'#98704e', darkColor:'#594437' },
-    quarters: { village:'The common room', orthanc:'The barracks', detail:'Woven rugs, soft seats, lanterns and the tea table.', darkDetail:'Worn bunks, leather, iron braziers and frayed banners.', icon:'cottage', color:'#ac845d', darkColor:'#474038' },
+    quarters: { village:'The tavern', orthanc:'The mess hall', detail:'A welcoming bar, shared tables, a hearth and good company.', darkDetail:'Long tables, iron braziers and the provision counter.', icon:'cottage', color:'#ac845d', darkColor:'#474038' },
     storage: { village:'The pantry', orthanc:'The stores', detail:'Barrels, baskets, produce and well-stocked shelves.', darkDetail:'Supply crates, chain racks and riveted storage bays.', icon:'granary-house', color:'#9e9065', darkColor:'#464239' },
     corridor: { village:'The garden walk', orthanc:'The iron passage', detail:'A stone path with lanterns and green edges.', darkDetail:'Soot-stained flagstones and narrow ember lamps.', icon:'market-stand-fruits', color:'#8b916e', darkColor:'#343733' }
   });
@@ -23,7 +23,9 @@ const HearthsteadRealm = (() => {
       villageBackground:typeof r.villageBackground==='string'&&/^[\w-]{1,40}$/.test(r.villageBackground)?r.villageBackground:'map-1313',
       orthancBackground:['ash','custom'].includes(r.orthancBackground)?r.orthancBackground:'ash',
       mapSize:Math.max(800,Math.min(2400,Number(r.mapSize)||1400)), atmosphere:r.atmosphere!==false, cottages:r.cottages!==false,
-      volume:Math.max(0,Math.min(.4,Number.isFinite(r.volume)?r.volume:.12)) };
+      volume:Math.max(0,Math.min(.4,Number.isFinite(r.volume)?r.volume:.12)),
+      residents:['off','low','standard'].includes(r.residents)?r.residents:'low',
+      motion:['off','subtle','full'].includes(r.motion)?r.motion:'subtle' };
   }
   let saved=null;
   try { saved=JSON.parse(localStorage.getItem(KEY)||'null'); } catch (_) {}
@@ -104,10 +106,11 @@ const HearthsteadRealm = (() => {
   }
   async function initArt(){
     try{await customBlob(null,false);}catch(_){}
-    if(typeof window!=='undefined'&&window.__HEARTHSTEAD_VISUAL_PREVIEW__){
+    if(typeof window!=='undefined'){
       try{
-        const r=await fetch('/__hearthstead-art__/catalog.json');
-        if(r.ok){const value=await r.json();const clean=rows=>(Array.isArray(rows)?rows:[]).filter(x=>x&&/^[\w-]+$/.test(x.id)&&typeof x.label==='string'&&typeof x.url==='string'&&/^\/__hearthstead-art__\/[\w.-]+$/.test(x.url)).map(x=>({id:x.id,label:x.label.slice(0,60),url:x.url}));catalog={backgrounds:clean(value.backgrounds),icons:clean(value.icons)};}
+        const prefix=window.__HEARTHSTEAD_VISUAL_PREVIEW__?'/__hearthstead-art__/':'assets/hearthstead-local/';
+        const r=await fetch(prefix+'catalog.json');
+        if(r.ok){const value=await r.json();const clean=rows=>(Array.isArray(rows)?rows:[]).filter(x=>x&&/^[\w-]+$/.test(x.id)&&typeof x.label==='string'&&typeof x.url==='string'&&x.url.startsWith(prefix)&&/^[\w.-]+\.(png|jpe?g|webp)$/i.test(x.url.slice(prefix.length))).map(x=>({id:x.id,label:x.label.slice(0,60),url:x.url}));catalog={backgrounds:clean(value.backgrounds),icons:clean(value.icons)};}
       }catch(_){}
     }
     announce('art');

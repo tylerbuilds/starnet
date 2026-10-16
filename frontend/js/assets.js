@@ -491,8 +491,21 @@ const SPRITES = (() => {
 
   /* main draw: foot-anchored at (x, y) */
   function drawBody(ctx, b, nowMs, appearance) {
-    if (realmOverseer(b)) return HearthsteadOverseers.draw(ctx, b, nowMs, appearance);
-    if (countrysideBody(b)) return HearthsteadPeople.draw(ctx, b, nowMs, appearance);
+    const themed = realmOverseer(b) ? HearthsteadOverseers : countrysideBody(b) ? HearthsteadPeople : null;
+    if (themed) {
+      // A preceding prop/effect must not turn the articulated body into a ghost.
+      // Native arrival/preview callers own intentional whole-actor opacity and
+      // pass it explicitly; the ordinary body paint is always opaque. Preserve
+      // their transform, clipping region and incoming state for the next item.
+      const opacity = appearance && appearance.opacity;
+      ctx.save();
+      try {
+        ctx.globalAlpha = typeof opacity === 'number' && Number.isFinite(opacity)
+          ? Math.max(0, Math.min(1, opacity)) : 1;
+        ctx.globalCompositeOperation = 'source-over';
+        return themed.draw(ctx, b, nowMs, appearance);
+      } finally { ctx.restore(); }
+    }
     const reduced = !!(appearance && appearance.reducedMotion);
     const light = bodyLight(appearance && appearance.light);
     const set = setForBody(b);

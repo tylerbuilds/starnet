@@ -29,15 +29,18 @@ const HearthsteadControls = (() => {
     const state=R.current(),profile=R.profile(),dark=R.dark();
     dialog.dataset.realm=dark?'orthanc':'village';
     $('hs-realm-title').textContent=dark?'Build your dark tower':'Make yourself at home';
-    $('hs-realm-kicker').textContent=dark?'ORTHANC · ASH, IRON & AMBITION':'HEARTHSTEAD · A LITTLE WORLD OF YOUR OWN';
+    $('hs-realm-kicker').textContent=dark?'MIDDLEWORK · ORTHANC':'MIDDLEWORK · THE VILLAGE';
     openButton.textContent=dark?'Your dark tower':'Your realm';
-    hud.querySelector('strong').textContent=dark?'Orthanc':'Hearthstead';
+    hud.querySelector('strong').textContent=dark?'Orthanc':'Middlework';
     hud.querySelector('small').textContent=profile.name+' · '+(dark?'Ash, iron & industry':'A quieter kind of work');
     hud.hidden=!R.active();
     dialog.querySelectorAll('[data-realm-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.realmMode===state.mode)));
     dialog.querySelectorAll('[data-overseer]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.overseer===state.overseer)));
     $('hs-cottages').checked=state.cottages;$('hs-atmosphere').checked=state.atmosphere;
     $('hs-map-size').value=state.mapSize;$('hs-volume').value=Math.round(state.volume*100);
+    $('hs-residents').value=state.residents;$('hs-motion').value=state.motion;
+    const people=typeof MiddleworkResidents!=='undefined'?MiddleworkResidents.descriptors():[];
+    $('hs-resident-list').textContent=people.length?people.map(p=>p.label||p.name||p.role).join(' · '):'A quieter village. You can bring the neighbours back at any time.';
     const rows=backgrounds(),key=JSON.stringify(rows);
     if(key!==galleryKey){
       galleryKey=key;
@@ -80,6 +83,7 @@ const HearthsteadControls = (() => {
       '<section><h3>Who watches over your world?</h3><p class="hs-help">Choose your lead agent\'s appearance. Their name, personality, voice and permissions stay as you chose them. To change personality, use the agent\'s normal configuration.</p><div class="hs-overseers">'+Object.values(R.PROFILES).map(p=>'<button type="button" data-overseer="'+p.id+'" aria-pressed="false"><span class="hs-character-art"><img src="'+p.image+'" alt="'+p.name+'" width="160" height="240"></span><strong>'+p.name+'</strong><span class="hs-character-title">'+p.title+'</span><small>'+p.tone+'</small><q>'+p.line+'</q></button>').join('')+'</div></section>'+
       '<section><h3>A place to call your own</h3><p class="hs-help">Choose a village map or bring your own picture.</p><div id="hs-backgrounds" class="hs-backgrounds"></div><div class="hs-import-row"><button type="button" id="hs-import">Use your own image</button><span class="hs-help">PNG, JPEG or WebP · saved in this browser</span><input type="file" id="hs-background-file" accept="image/png,image/jpeg,image/webp" hidden></div><label class="hs-range">Map scale <input type="range" id="hs-map-size" min="800" max="2400" step="50"></label></section>'+
       '<section><h3>Every room has a story</h3><p class="hs-help">Visit a room to take a closer look.</p><div class="hs-rooms">'+Object.keys(R.ROOMS).map(kind=>'<button type="button" data-room-kind="'+kind+'"><span class="hs-room-icon"><img alt="" hidden><span aria-hidden="true">◇</span></span><span><strong></strong><small></small></span><span aria-hidden="true">↗</span></button>').join('')+'</div></section>'+
+      '<section class="hs-neighbours"><h3>Life in the village</h3><p class="hs-help">Neighbours tend the garden and keep the tavern welcoming. They are ambient villagers; your working agents remain in the crew.</p><div class="hs-life-controls"><label>Neighbours<select id="hs-residents"><option value="off">Off</option><option value="low">A couple of neighbours</option><option value="standard">A lively village</option></select></label><label>Ambient motion<select id="hs-motion"><option value="off">Still</option><option value="subtle">Gentle</option><option value="full">Lively</option></select></label></div><p id="hs-resident-list" class="hs-help" aria-live="polite"></p></section>'+
       '<section class="hs-little-details"><h3>The little details</h3><label><input type="checkbox" id="hs-cottages"> Garden edges & lanterns</label><label><input type="checkbox" id="hs-atmosphere"> Floating pollen & drifting embers</label><div class="hs-sound-row"><button type="button" id="hs-sound" aria-pressed="false">Turn on ambient sound</button><label class="hs-range">Volume <input type="range" id="hs-volume" min="0" max="40" step="1"></label></div><p class="hs-help">Birdsong & soft wind in the village. Low furnaces & distant hammers in Orthanc.</p></section>'+
       '</div><footer class="hs-realm-foot"><p id="hs-realm-status" role="status" aria-live="polite">Your world, at your own pace.</p><button type="button" id="hs-realm-done">Back to the world →</button></footer>';
     document.body.appendChild(dialog);
@@ -101,6 +105,8 @@ const HearthsteadControls = (() => {
     });
     $('hs-cottages').addEventListener('change',e=>R.update({cottages:e.target.checked}));
     $('hs-atmosphere').addEventListener('change',e=>R.update({atmosphere:e.target.checked}));
+    $('hs-residents').addEventListener('change',e=>R.update({residents:e.target.value},'residents'));
+    $('hs-motion').addEventListener('change',e=>R.update({motion:e.target.value},'motion'));
     $('hs-map-size').addEventListener('input',e=>R.update({mapSize:Number(e.target.value)}));
     $('hs-volume').addEventListener('input',e=>R.update({volume:Number(e.target.value)/100},'volume'));
     $('hs-sound').addEventListener('click',async()=>{try{await HearthsteadAmbience.toggle();}catch(e){message(e.message);}});

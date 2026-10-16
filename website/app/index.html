@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hearthstead · Your quiet corner of the world</title>
+<title>Middlework · Village</title>
 <link rel="stylesheet" href="demo.css?v=20260921"><!-- WEBSITE EMBED ONLY: camera viewport without duplicate page glass -->
 <script src="demo-boot.js?v=20260922-current-starter-v6"></script><!-- WEBSITE EMBED ONLY: seeds the captured demo save + DEV seam before any store reads -->
 <script src="app/bootguard.js"></script><!-- BOOT GUARD: installs the window error/unhandledrejection listeners before anything else can fail silently, then verifies the critical module globals after DOMContentLoaded (fatal banner names the file). Reads no state — the ONE script allowed ahead of legacymigrate -->
@@ -74,6 +74,7 @@
 
 <link rel="stylesheet" href="css/custom.css"><!-- Fork visual customisations; keep after the upstream styles. -->
 <link rel="stylesheet" href="css/hearthstead-realms.css">
+<link rel="stylesheet" href="css/middlework-polish.css">
 </head>
 <body class="theme-amber glass-demo">
 
@@ -104,7 +105,7 @@
   <div class="sp-center">
     <img class="hs-emblem" src="assets/hearthstead/round-door.svg" alt="" width="78" height="78">
     <div class="hs-eyebrow">A SMALL PLACE FOR GREAT THINGS</div>
-    <h1 class="hs-title">Hearthstead</h1>
+    <h1 class="hs-title">Middlework</h1>
     <p class="hs-intro">Good company.<br>Thoughtful work.<br>A little room to grow.</p>
     <img class="sp-logo" src="assets/brand/starnet-logo.png" alt="STARNET" draggable="false">
     <div class="sp-tag">AI-AGENT HARNESS</div>
@@ -564,7 +565,7 @@
      var(--ph) per theme and stay crisp at any DPR / TEXT SIZE. The SVG is the master art's OWN
      letterforms traced out of its perceived-density field (dev/trace-logo.mjs), NOT a redraw; the
      title screen keeps the full-size master PNG, where the ASCII-digit texture actually reads. -->
-<div id="logo"><span class="logo-img" role="img" aria-label="STARNET"></span><span class="hs-wordmark"><img src="assets/hearthstead/round-door.svg" alt="" width="32" height="32">Hearthstead</span></div>
+<div id="logo"><span class="logo-img" role="img" aria-label="STARNET"></span><span class="hs-wordmark"><img src="assets/hearthstead/round-door.svg" alt="" width="32" height="32">Middlework</span></div>
 
 <section id="screen-game" class="screen">
 
@@ -857,6 +858,7 @@
 <script src="app/data-shim.js"></script>
 <script src="app/hearthstead-people.js"></script>
 <script src="app/hearthstead-overseers.js"></script>
+<script src="app/middlework-residents.js"></script>
 <script src="app/skinstage.js"></script>
 <script src="js/sprite-load-plan.js"></script>
 <script src="app/skin-study-tone.js"></script><script src="app/skin-study-preview.js"></script>
@@ -1008,6 +1010,7 @@
 <script src="app/planpreview.js"></script><!-- the builder's approval card draws its plan: where it goes and what goes where -->
 <script src="app/linelayout.js"></script><!-- the line LAYOUT ENGINE: one line's graph in, every machine's tile and every link's belt out (conveyor-links phase C) -->
 <script src="app/lineedit.js"></script><!-- the Workflow panel's line edits (step, branch, review loop, sorter, remove, move, tidy, new line): graph edit → engine → one undo (phase D) -->
+<script src="app/middlework-architecture.js"></script>
 <script src="app/stationbake.js"></script>
 <script src="app/crtlab.js"></script><!-- DEV-only CRT/lighting tuning panel; inert unless ?crtlab is in the URL -->
 <script src="app/projection-audit-panel.js"></script>

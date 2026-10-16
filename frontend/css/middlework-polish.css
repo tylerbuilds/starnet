@@ -1,0 +1,49 @@
+/* Presentation only. Native status colours, focus and work controls keep their meaning. */
+html:is([data-skin='hearthstead'],[data-skin='orthanc']) body {
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+html:is([data-skin='hearthstead'],[data-skin='orthanc']) #stage {
+  filter:none;
+  transition:none;
+}
+html:is([data-skin='hearthstead'],[data-skin='orthanc']) :is(button,input,textarea,select,.cmsg,.hs-help) {
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+html:is([data-skin='hearthstead'],[data-skin='orthanc']) :is(#chat-log,#chat-input,#chat-in,.term-body) {
+  line-height:1.55;
+}
+#hs-realm-dialog::backdrop { backdrop-filter:none; }
+/* Keep the world sharp when native work windows gain focus. The original
+   scrim still supplies its dimming, hit handling and focus ownership. */
+html:is([data-skin='hearthstead'],[data-skin='orthanc']) .term-scrim {
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+}
+#hs-realm-dialog { font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
+#hs-realm-dialog :is(h2,h3,.hs-overseers strong) { font-family:Hearthstead,Georgia,serif; }
+#hs-realm-dialog select {
+  display:block; width:100%; min-height:44px; margin-top:7px; padding:9px 12px;
+  font:14px/1.4 system-ui,sans-serif; border:1px solid var(--realm-line);
+  border-radius:8px; color:var(--realm-ink); background:var(--realm-well);
+}
+.hs-life-controls { display:grid; grid-template-columns:1fr 1fr; gap:15px; margin:14px 0; }
+.hs-life-controls label { font-size:13px; color:var(--realm-ink); }
+#hs-resident-list { padding:11px 13px; border-left:2px solid var(--realm-line); }
+html[data-skin='hearthstead'] #stage-wrap { border-color:#604630; background:#3f5b3d; }
+html[data-skin='hearthstead'] .hs-wordmark { color:#24352b; }
+html[data-skin='hearthstead'] body #screen-game :is(#left,#chat-panel,#topbar,#bottombar) { background:#f6efdf; }
+html[data-skin='orthanc'] body {
+  --panel:#1d2229; --panel2:#262c34; --text:#e6d8be;
+  --cg-card:#262c34; --cg-glass:#1d2229; --cg-edge:#4f5459;
+  --gd-face:#262c34; --gd-hover:#343a42; --gd-edge:#62686c;
+  --cg-mute:#b8b4a8;
+}
+html[data-skin='orthanc'] body #screen-game :is(#left,#chat-panel,#topbar,#bottombar) { background:#1d2229; border-color:#4f5459; }
+html[data-skin='orthanc'] #stage-wrap { border-color:#343a42; background:#15181d; }
+html[data-skin='orthanc'] #hs-realm-dialog {
+  --realm-ink:#e6d8be; --realm-muted:#b8b4a8; --realm-paper:#1d2229;
+  --realm-well:#262c34; --realm-line:#555b60; --realm-accent:#cc9961;
+}
+html[data-skin='orthanc'] #hs-realm-hud { background:#1d2229ed; border-color:#62686c; }
+@media(max-width:600px) {
+  .hs-life-controls { grid-template-columns:1fr; gap:12px; }
+}

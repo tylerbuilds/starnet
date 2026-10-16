@@ -6784,6 +6784,8 @@ const World = (() => {
     const crewInScene = !(stillPass && stillPass.noBodies);   // a crew-free still: the phone draws the crew itself, live
     if (crewInScene && agent && !agent.unplaced) items.push(bodyItem(agent, rposY()));
     if (crewInScene) for (const b of crew) items.push(bodyItem(b, (b.seated ? b.seatPy : b.py)));   // the other agents, at their bays (seated → sort by the cushion pos like the hero's rposY, so a couch-lounging crew body tucks just behind the back-facing couch panel, head over the cap)
+    if (crewInScene && typeof MiddleworkResidents !== 'undefined')
+      for (const item of MiddleworkResidents.items(geo, now)) items.push({ y: item.y, draw: () => item.draw(ctx) });
     // A raised doorway stands in front of a body until its feet clear the wall.
     // Use the baked surfaces in the same depth order as props and agents; leaving
     // them only in baseCv made every body paint through the solid jambs.
@@ -7683,17 +7685,21 @@ const World = (() => {
       if (bornA < 1) ctx.globalAlpha = prevA * bornA;
       let geom = null;
       const bodyLight = sceneRenderer && sceneRenderer.sampleLight(who.px, who.py);
-      if (typeof SPRITES !== 'undefined' && SPRITES.ready) geom = SPRITES.drawBody(ctx, who, now,
-        bodyLight ? { reducedMotion: reduceMotion(), light: bodyLight,
-          skipGroundShadow: !who.seated && !who.lying } : undefined);
-      // Do not flash the cyan procedural body while the real default skin is actively loading.
-      // A genuine load failure still clears `loading` and gets the honest fallback on the next frame.
-      if (!geom && !(typeof SPRITES !== 'undefined' && SPRITES.loading)) drawFallback(now, who);
+      try {
+        // Theme bodies use their own opaque paint state. Pass the intentional arrival
+        // fade explicitly, including when no light engine is available; inherited
+        // alpha from a previous display-list item is never an arrival signal.
+        if (typeof SPRITES !== 'undefined' && SPRITES.ready) geom = SPRITES.drawBody(ctx, who, now,
+          { reducedMotion: reduceMotion(), opacity: bornA, light: bodyLight || undefined,
+            skipGroundShadow: !!bodyLight && !who.seated && !who.lying });
+        // Do not flash the cyan procedural body while the real default skin is actively loading.
+        // A genuine load failure still clears `loading` and gets the honest fallback on the next frame.
+        if (!geom && !(typeof SPRITES !== 'undefined' && SPRITES.loading)) drawFallback(now, who);
+      } finally { ctx.globalAlpha = prevA; }
       // remember the visible head-top (world px) so overlays (nameplate, speech bubble) anchor
       // above the ACTUAL drawn sprite — skins are taller than the old 15px assumption, which
       // parked bubbles over the face. Fallback bodies keep the legacy 15px estimate (null).
       who.visTopPy = geom ? geom.top : null;
-      ctx.globalAlpha = prevA;
       // the wake ripple — a triple-ringed sonar pulse of first breath, in the suit color (hero's awakening
       // uses the module wakeAt; a crew body uses its own per-body wakeAt set when it receives work)
       const wa = (who === agent) ? wakeAt : (who.wakeAt || 0);

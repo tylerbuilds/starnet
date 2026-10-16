@@ -16,7 +16,7 @@
       // The same existing flag controls the canvas post-process AND its inverse
       // pointer mapping. Keep the artwork clear and the controls aligned.
       document.body.classList.toggle('no-scan', enabled || originalNoScan);
-      document.title = enabled ? dark ? 'Orthanc · The work of the dark tower' : 'Hearthstead · Your quiet corner of the world' : 'StarNet';
+      document.title = enabled ? 'Middlework · '+(dark?'Orthanc':'Village') : 'StarNet';
       toggle.textContent = enabled ? 'Original view' : 'Return to realm';
       toggle.setAttribute('aria-pressed', String(enabled));
       if (start) start.textContent = window.__HEARTHSTEAD_VISUAL_PREVIEW__
@@ -24,10 +24,10 @@
         : enabled ? dark ? 'Enter the dark tower  →' : 'Open the garden gate  →' : originalStart;
       document.querySelectorAll('.hs-wordmark').forEach(n => {
         const label = [...n.childNodes].find(c => c.nodeType === 3);
-        if (label) label.textContent = dark ? 'Orthanc' : 'Hearthstead';
+        if (label) label.textContent = 'Middlework';
       });
       const title=document.querySelector('.hs-title'),intro=document.querySelector('.hs-intro');
-      if(title)title.textContent=dark?'Orthanc':'Hearthstead';
+      if(title)title.textContent='Middlework';
       if(intro)intro.innerHTML=dark?'A darker kind of industry.<br>A tower of your own.<br>Put the work in motion.':'Good company.<br>Thoughtful work.<br>A little room to grow.';
       const appearance=HearthsteadRealm.current().mode+':'+HearthsteadRealm.profile().id;
       if(appearance!==previousAppearance){previousAppearance=appearance;document.dispatchEvent(new Event('hearthstead:appearance'));}

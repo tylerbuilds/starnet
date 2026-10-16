@@ -5,8 +5,8 @@ const HearthsteadScenery = (() => {
   const active=()=>typeof HearthsteadRealm!=='undefined'&&HearthsteadRealm.active();
   const dark=()=>active()&&HearthsteadRealm.dark();
   const media=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;
-  const still=()=>!!(media&&media.matches);
-  const functional=new Set(['desk','desk2','console','consoleL','pixelrig','bench','workbench','bookshelf','crate','rug','desklamp','coffee','hs_hearth','hs_anvil','hs_herbs','bridge_tacticaltable']);
+  const still=()=>!!(media&&media.matches)||(typeof HearthsteadRealm!=='undefined'&&HearthsteadRealm.current().motion==='off');
+  const functional=new Set(['desk','desk2','console','consoleL','pixelrig','bench','workbench','bookshelf','crate','rug','desklamp','coffee','bar','couch','hs_hearth','hs_anvil','hs_herbs','bridge_tacticaltable']);
   const floors=new Map();
   function oval(g,x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}
   function shape(g,color,draw,stroke){g.fillStyle=color;g.beginPath();draw(g);g.closePath();g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=.7;g.stroke();}}
@@ -24,7 +24,23 @@ const HearthsteadScenery = (() => {
     g.save();g.imageSmoothingEnabled=true;
     try{
       const iron=dark(),wood=iron?'#4d493c':'#a37746',edge=iron?'#242b25':'#62492d',top=iron?'#79715a':'#c8a575';
-      if(id==='hs_hearth'){
+      if(id==='bar'){
+        // The existing four-tile bar keeps its footprint, use anchor and hit
+        // target. Only its timber counter, panelled front and mugs are repainted.
+        oval(g,x+w/2,y+h,w*.49,2,'#1a211d32');
+        rect(g,x+1,y-6,w-2,h+6,edge);rect(g,x+2,y-4,w-4,h+3,wood);
+        for(let xx=x+4;xx<x+w-5;xx+=9){rect(g,xx,y-2,7,h-2,iron?'#363f3c':'#947044');rect(g,xx,y-2,7,.7,top);}
+        shape(g,top,q=>{q.moveTo(x-2,y-9);q.lineTo(x+w+1,y-9);q.lineTo(x+w+3,y-4);q.lineTo(x-2,y-4);},edge);
+        rect(g,x-2,y-4,w+5,1.4,edge);rect(g,x+3,y+h-1,w-6,1.2,iron?'#a49a76':'#c2a367');
+        for(const xx of [x+7,x+w*.5,x+w-8]){oval(g,xx,y-7,1.7,.65,'#ddcba0');rect(g,xx-1.4,y-10,2.8,3,iron?'#a9ad9a':'#dfd4b4');oval(g,xx,y-10,1.4,.55,'#8b7250');}
+        rect(g,x+w*.67,y-13,2.4,5,iron?'#737f64':'#6d8a5a');oval(g,x+w*.67+1.2,y-13,1.2,.5,'#cad0a5');
+      }else if(id==='couch'){
+        oval(g,x+w/2,y+h,w*.49,2,'#1d281b2e');rect(g,x+3,y+3,2,h-1,edge);rect(g,x+w-5,y+3,2,h-1,edge);
+        rect(g,x+1,y-12,w-2,13,edge);rect(g,x+3,y-10,w-6,10,iron?'#6b6d57':'#7e8e5f');
+        for(let xx=x+5;xx<x+w-4;xx+=12){rect(g,xx,y-8,10,7,iron?'#797963':'#8fa16c');rect(g,xx+4.5,y-6,.7,1,iron?'#535d4c':'#667d50');}
+        rect(g,x+2,y,w-4,5,iron?'#80816a':'#a2af7c');rect(g,x+1,y+5,w-2,2,edge);
+        for(const xx of [x,x+w-4]){rect(g,xx,y-6,4,12,wood);rect(g,xx,y-6,4,1.5,top);}
+      }else if(id==='hs_hearth'){
         rect(g,x,y-20,w,h+20,iron?'#353c30':'#9b8a68');rect(g,x+2,y-18,w-4,h+17,iron?'#242d24':'#655b43');
         rect(g,x-2,y-21,w+4,3,iron?'#6b6d52':'#b7a37b');rect(g,x-2,y+h-2,w+4,3,edge);
         for(let i=0;i<7;i++){const xx=x+3+i*(w-6)/7,yy=y+h-5;oval(g,xx,yy-2,1.8,4+i%3,'#c47837');oval(g,xx,yy-2,.8,2+i%2,'#ecc167');}
@@ -159,6 +175,9 @@ const HearthsteadScenery = (() => {
   }
   function drawFloors(g,geo){
     if(!active()||!geo||!geo.zones)return;
+    // Construction now owns an opaque base material inside native floor masks.
+    // Do not veil that base, or anything above it, with the earlier overlay.
+    if(typeof MiddleworkArchitecture!=='undefined'&&MiddleworkArchitecture.active())return;
     g.save();
     for(const[z,r]of Object.entries(geo.zones)){
       const kind=geo.kindOf(z),p=HearthsteadRealm.room(kind),tex=floorTexture(kind),pattern=g.createPattern(tex,'repeat');

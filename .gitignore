@@ -216,3 +216,10 @@ sidecar/mcp/google-client.json
 src-tauri/frontend-embed/
 # user-study-loop live proof scratch (seeded workspace + chrome profile). Never committed.
 dev/.scratch-workspace-usl-proof/
+
+# Optional user-owned visual packs: local serving only, never public source.
+/frontend/assets/hearthstead-local/
+/website/app/assets/hearthstead-local/
+
+# Local runtime may link to the existing dependency installation.
+/node_modules

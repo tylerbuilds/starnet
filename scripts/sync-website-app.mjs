@@ -69,6 +69,12 @@ const EMBED_TAGS =
 function walk(dir, base = dir, out = []) {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, e.name);
+    // A local licensed pack is served by the working app only. It must never
+    // be copied into the distributable website, even though Git ignores it.
+    if (relative(base, p).split(sep).join('/') === 'assets/hearthstead-local') {
+      if (base === SRC) continue;
+      fail('private local artwork is present in website/app; keep it outside the distributable mirror');
+    }
     if (e.isDirectory()) walk(p, base, out);
     else out.push(relative(base, p).split(sep).join('/'));
   }

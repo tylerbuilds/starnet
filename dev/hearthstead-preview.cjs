@@ -17,7 +17,7 @@ module.exports = function createPreview() {
   const rooms = [
     ['THE COUNCIL HALL','bridge',23,0,42,10,'marble','tile'],
     ['THE APOTHECARY','lab',48,0,65,10,'sage','tile'],
-    ['THE COMMON ROOM','quarters',0,17,17,28,'oak','plank'],
+    ['THE TAVERN','quarters',0,17,17,28,'oak','plank'],
     ['THE FORGE','factory',23,17,42,28,'walnut','stone'],
     ['THE PANTRY','storage',48,17,65,28,'oak','plank']
   ];
@@ -61,7 +61,7 @@ module.exports = function createPreview() {
     const a = JSON.parse(JSON.stringify(save.agent));
     Object.assign(a, { id, name, color: colour, provider: 'codex', model: 'visual-preview', onboarded: true,
       skin, personaId, role:id==='agent'?'orchestrator':'worker',
-      purpose: 'Synthetic companion for the Hearthstead visual preview. No agent runtime is connected.', createdAt: now });
+      purpose: 'Synthetic companion for the Middlework visual preview. No agent runtime is connected.', createdAt: now });
     a.docs = { identity: 'Visual preview placeholder: ' + name, purpose: a.purpose, manual: 'Visual fixture only.', context: 'No real work, provider or credentials.' };
     return a;
   }

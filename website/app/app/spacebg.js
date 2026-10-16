@@ -1899,7 +1899,7 @@ const SpaceBG = (() => {
   let meadowImage = null;
   const meadowPatterns = new WeakMap();
   const MEADOW_BG = {
-    label: 'HEARTHSTEAD MEADOW',
+    label: 'MIDDLEWORK MEADOW',
     blurb: 'A sunny clover meadow, with room for a little home.',
     base: '#87924e', fixedTile: () => 512,
     build() { return {}; },
@@ -1915,7 +1915,9 @@ const SpaceBG = (() => {
         if (!pattern) return;
         meadowPatterns.set(ctx, pattern);
       }
-      const zoom = Math.max(.05, Number(cam && cam.scale) || 1) * .5;
+      // Match the miniature architecture: clover and flowers should be small
+      // ground texture beside a person, rather than head-sized scenery.
+      const zoom = Math.max(.05, Number(cam && cam.scale) || 1) * .125;
       const x = Number(cam && cam.panX) || 0, y = Number(cam && cam.panY) || 0;
       ctx.save();
       ctx.translate(x, y); ctx.scale(zoom, zoom);

@@ -185,6 +185,7 @@ const StationBake = (() => {
   let crownRects = [];
   let cornerFaceRects = [];
   let doorOcclusion = [];   // solid entrance surfaces, kept for the entity depth pass
+  let middleworkBake = null; // presentation-only construction; native geometry stays authoritative
   const crown = (b, x, y, w, h, color) => {
     b.fillStyle = color; b.fillRect(x, y, w, h);
     if (w > 0 && h > 0) crownRects.push([x, y, w, h]);
@@ -4797,6 +4798,19 @@ const StationBake = (() => {
   function buildBase() {
     const baseCv = canvas(CW, CH);
     const rawContext = translatedContext(baseCv);
+    if (typeof MiddleworkArchitecture !== 'undefined' && MiddleworkArchitecture.active()) {
+      // Replace the underlying architecture at its actual base pass. Using the
+      // raw context keeps industrial detail plates out of the themed material
+      // cache; people, props and operational decals keep their native ordering.
+      middleworkBake = MiddleworkArchitecture.paint(rawContext, G, { edges, wallUp: WALL.up });
+      if (middleworkBake) {
+        crownRects = middleworkBake.crowns;
+        cornerFaceRects = middleworkBake.faces;
+        lampPos = middleworkBake.lamps;
+        rawContext.setTransform(1, 0, 0, 1, 0, 0);
+        return baseCv;
+      }
+    }
     const b = typeof IndustrialTextures !== 'undefined' ? IndustrialTextures.detailContext(rawContext) : rawContext;
 
     /* THE EXTERIOR SHELL, PER FOOTPRINT (2026-08-05). Every pass below used to run once for the whole
@@ -5135,6 +5149,7 @@ const StationBake = (() => {
     crownRects = [];       // ...and the crown rects the ambient cut reads back
     cornerFaceRects = [];  // actual curved wall pixels, shared with the light receiver
     doorOcclusion = [];
+    middleworkBake = null;
     crownReach = new Map();   // ...and the corner crown's measured reach, which the mask erase reads back
     VX = viewport ? viewport.x : 0; VY = viewport ? viewport.y : 0;
     CW = viewport ? viewport.w : W; CH = viewport ? viewport.h : H;
@@ -5245,9 +5260,19 @@ const StationBake = (() => {
     if (!setBakeState(geo, viewport)) return blankBake(geo);
     const baseCv = buildBase();
     const { lightCv, interiorCv, flickers, lamps } = buildLightMap();
-    const navLights = hullNavLights(baseCv, interiorCv), interiorPath = interiorLightPath(interiorCv);
-    const doorOccluders = buildDoorOccluders(baseCv);
-    return { baseCv, lightCv, interiorCv, interiorPath, navLights, doorOccluders, W: geo.W, H: geo.H, origin: geo.origin, flickers, lamps, wallFixtures, viewport: viewport || { x: 0, y: 0, w: geo.W, h: geo.H } };
+    if (middleworkBake) {
+      // Native receiver geometry still owns the lighting. Constrain it to real
+      // painted construction so its former hull extent cannot shade bare sky.
+      for (const layer of [lightCv, interiorCv]) {
+        const g = layer.getContext('2d'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+        g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(baseCv, 0, 0); g.restore();
+      }
+    }
+    const navLights = middleworkBake ? [] : hullNavLights(baseCv, interiorCv), interiorPath = interiorLightPath(interiorCv);
+    const doorOccluders = middleworkBake ? middleworkBake.occluders : buildDoorOccluders(baseCv);
+    return { baseCv, lightCv, interiorCv, interiorPath, navLights, doorOccluders, W: geo.W, H: geo.H, origin: geo.origin, flickers, lamps, wallFixtures,
+      ...(middleworkBake ? { architecture: { realm: MiddleworkArchitecture.dark() ? 'orthanc' : 'village', openings: middleworkBake.openings } } : {}),
+      viewport: viewport || { x: 0, y: 0, w: geo.W, h: geo.H } };
   }
 
   function bake(geo) {
