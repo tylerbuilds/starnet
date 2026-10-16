@@ -4121,7 +4121,7 @@ const App = (() => {
   // the INBOX row names its agent in that agent's own colour, exactly as its CREW card does (a group row: the lead's)
   function railAgentColorAttr(w) {
     const a = agents.get(w.agentId);
-    return a && a.color ? ' style="color:' + U.esc(a.color) + '"' : '';
+    return a && a.color ? ' style="color:' + U.esc(a.color) + ';--mw-agent-color:' + U.esc(a.color) + '"' : '';
   }
   // Compact excerpt of the latest visible turn; never an invented completion claim.
   // Share search/export filtering so hidden tool/system chatter stays hidden.

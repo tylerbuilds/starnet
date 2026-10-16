@@ -11303,6 +11303,15 @@ const PropSprites = (() => {
     const lift = surfaceLift(f);
     const x = f.x * TILE, y = f.y * TILE - lift;
     const r = RAMP.steel;
+    if (typeof HearthsteadScenery !== 'undefined' && HearthsteadScenery.active() &&
+        (f.t === 'chair' || f.t === 'stool')) {
+      // Reuse the current wooden seat's exact near rim around the sitter.
+      // No copied office upholstery or gas-lift pixels can leak over the legs.
+      const stool = f.t === 'stool';
+      ctx.save(); ctx.beginPath(); ctx.rect(x, y + (stool ? 3 : 6), (f.w || 1) * TILE, 3); ctx.clip();
+      try { draw(f, false); } finally { ctx.restore(); }
+      return;
+    }
     // The occupied couch is a sandwich: cushions, sitter, then the near backrest.
     // Its authored near rail starts halfway down the 26px remastered bounds.
     if (f.t === 'couch' && typeof PropRemaster !== 'undefined' && PropRemaster.enabled('couch')) {
@@ -11358,7 +11367,8 @@ const PropSprites = (() => {
     // applied — a prop function must never bake its own mount height.
     const lift = surfaceLift(f);
     const X = f.x * TILE, Y = f.y * TILE - lift, W = (f.w || 1) * TILE, H = (f.h || 1) * TILE;
-    const o = { x: f.x, work: !!work, agentId: f.agentId || null, dockName: f.dockName || null, door: f.door || null };
+    const o = { x: f.x, work: !!work, agentId: f.agentId || null, dockName: f.dockName || null, door: f.door || null,
+      roomKind: middleworkRoomKind(f) };
     o.occupied = live && typeof live.occupied === 'boolean' ? live.occupied : !!work;
     o.still = !!(live && live.still);
     o.scanning = !!(live && live.scanning);
@@ -11479,8 +11489,9 @@ const PropSprites = (() => {
   const shadowMasks = new Map();
   function shadowMask(f) {
     if (typeof document === 'undefined') return null;
+    const roomKind=middleworkRoomKind(f);
     const key=[f.t,f.w||1,f.h||1,f.r||0,f.m||0,
-      typeof IndustrialTextures !== 'undefined' && IndustrialTextures.enabled(), remasterStyle()].join('|');
+      typeof IndustrialTextures !== 'undefined' && IndustrialTextures.enabled(), remasterStyle(),roomKind].join('|');
     if(shadowMasks.has(key)) {
       const cached=shadowMasks.get(key),g=cached.getContext('2d');
       if(g && !(g.isContextLost && g.isContextLost()))return cached;
@@ -11492,7 +11503,7 @@ const PropSprites = (() => {
     const previous=ctx, time=now, previousSilhouette=buildingShadowSilhouette;
     try {
       ctx=g;now=0;buildingShadowSilhouette=true;g.imageSmoothingEnabled=false;
-      const shape={t:f.t,x:16/TILE,y:48/TILE,w:f.w||1,h:f.h||1,r:f.r||0,m:f.m||0};
+      const shape={t:f.t,x:16/TILE,y:48/TILE,w:f.w||1,h:f.h||1,r:f.r||0,m:f.m||0,_middleworkKind:roomKind};
       draw(shape,false,null); // first draw also resolves the own-hue outline cache
       g.clearRect(0,0,cv.width,cv.height);draw(shape,false,null);
       g.globalCompositeOperation='source-in';g.fillStyle='rgb('+SHADOW_RGB+')';g.fillRect(0,0,cv.width,cv.height);
@@ -11536,7 +11547,7 @@ const PropSprites = (() => {
   }
   function responseOverlay(f,light) {
     const mask=shadowMask(f);if(!mask)return null;
-    const key=[f.t,f.w||1,f.h||1,f.r||0,f.m||0,light.direction,light.strength,...light.color].join('|');
+    const key=[f.t,f.w||1,f.h||1,f.r||0,f.m||0,middleworkRoomKind(f),light.direction,light.strength,...light.color].join('|');
     let hit=lightResponses.get(key);
     if(hit) {
       const g=hit.cv.getContext('2d');
@@ -11849,7 +11860,26 @@ const PropSprites = (() => {
   // Complete authored views receive live state here. Only explicit legacy drafts
   // call the old painter for moving layers; viewAt still owns direction/mirroring.
   let nativeSkinDepth = 0;
-  let surfaceMounts=null,surfaceLayout=null;
+  let surfaceMounts=null,surfaceLayout=null,roomGeometry=null,roomCoordinatesWorld=false;
+  const roomKinds=new Map();
+  function setRoomGeometry(geometry,worldCoordinates=false){
+    const world=!!worldCoordinates;
+    if(geometry===roomGeometry&&world===roomCoordinatesWorld)return;
+    roomGeometry=geometry;roomCoordinatesWorld=world;roomKinds.clear();
+    shadowMasks.clear();invalidateLightResponse();
+    if(typeof HearthsteadScenery!=='undefined'&&HearthsteadScenery.clearCache)HearthsteadScenery.clearCache();
+  }
+  function middleworkRoomKind(f){
+    if(typeof HearthsteadScenery==='undefined'||!HearthsteadScenery.active()||HearthsteadScenery.dark())return null;
+    if(Object.prototype.hasOwnProperty.call(f,'_middleworkKind'))return f._middleworkKind;
+    const geo=roomGeometry;if(!geo||!geo.zoneGrid||!geo.idx||!geo.kindOf)return null;
+    const x=Math.floor(f.x+((f.w||1)-1)/2)-(roomCoordinatesWorld?(geo.origin?.tx||0):0);
+    const y=Math.floor(f.y+((f.h||1)-1)/2)-(roomCoordinatesWorld?(geo.origin?.ty||0):0);
+    if(x<0||y<0||x>=geo.COLS||y>=geo.ROWS)return null;
+    const z=geo.zoneGrid[geo.idx(x,y)];if(z==null)return null;
+    if(!roomKinds.has(z))roomKinds.set(z,geo.kindOf(z)||null);
+    return roomKinds.get(z);
+  }
   function setSurfaceLayout(layout){
     if(typeof AuthoredSurfaceMounts==='undefined'||typeof PropRemaster==='undefined')return;
     if(!surfaceMounts)surfaceMounts=AuthoredSurfaceMounts.create({viewGeometry:(id,face)=>PropRemaster.viewGeometry(id,face),ruleFor:id=>({...spec(id),canMirror:canMirror(id)})});
@@ -11969,14 +11999,17 @@ const PropSprites = (() => {
   // Wrap the art only. The normal draw pipeline still owns picking, collision,
   // mount lifts and real status overlays, including failed/offline states.
   for (const [key, native] of Object.entries(F)) {
-    const id=key.split(':')[0];
+    const [id,facing='s']=key.split(':');
     F[key]=(x,y,w,h,o={})=>{
-      if (typeof HearthsteadScenery !== 'undefined' && HearthsteadScenery.drawFunctional(id,ctx,x,y,w,h,o,now)) return;
-      return native(x,y,w,h,o);
+      if (typeof HearthsteadScenery !== 'undefined' && HearthsteadScenery.drawFunctional(id,ctx,x,y,w,h,o,now,facing)) return;
+      const result=native(x,y,w,h,o);
+      if(typeof HearthsteadScenery!=='undefined'&&HearthsteadScenery.decorateFunctional)
+        HearthsteadScenery.decorateFunctional(id,ctx,x,y,w,h,o,now,facing);
+      return result;
     };
   }
   return {
-    setSurfaceLayout, hitTest, selectionBounds,
+    setSurfaceLayout, setRoomGeometry, hitTest, selectionBounds,
     surfacePlacement,
     setCtx(c) { ctx = c; },
     setNow(t) { now = t; },
@@ -11986,7 +12019,9 @@ const PropSprites = (() => {
     getChroma: () => CHROMA,
     registerUserProp, registerUserSide, unregisterUserProp, resizeUserProp, markUserDeleted, ruleFor, isUserProp: (t) => USER_ID.test(String(t || '')),
     // After player-made art decodes: drop the caches that were built while those props were placeholders.
-    userArtChanged() { shadowMasks.clear(); invalidateLightResponse(); _ink.clear(); if (typeof World !== 'undefined' && typeof World.rebake === 'function') World.rebake(); },
+    userArtChanged() { shadowMasks.clear(); invalidateLightResponse(); _ink.clear(); roomGeometry=null;roomKinds.clear();
+      if(typeof HearthsteadScenery!=='undefined'&&HearthsteadScenery.clearCache)HearthsteadScenery.clearCache();
+      if (typeof World !== 'undefined' && typeof World.rebake === 'function') World.rebake(); },
     draw, drawBayNames, drawOver, hasOver, drawSeatFront, get CATALOG(){return projectionCatalog()?CATALOG.map(c=>spec(c.id)):CATALOG;}, CATS, spec, has, TILE,
     drawShadow, lightOf, EMIT, canLightResponse, drawLightResponse, lightResponseStats, invalidateLightResponse,
     // ORIENTATION: what each prop's art can honestly do, and the box it covers once turned. The

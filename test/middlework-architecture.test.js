@@ -67,6 +67,67 @@ for(const theme of ['village','orthanc']) {
   check(leaks===0,theme+' lighting stays on actual painted surfaces');
 }
 check(new Set(texHashes).size===14,'both realms have their own complete material vocabulary');
+mode='village';
+const materialStats=kind=>{
+  const cv=Arch.floorTexture(kind),pixels=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;
+  let r=0,g=0,b=0,opaque=true;
+  for(let i=0;i<pixels.length;i+=4){r+=pixels[i];g+=pixels[i+1];b+=pixels[i+2];opaque=opaque&&pixels[i+3]===255;}
+  const count=pixels.length/4;return {r:r/count,g:g/count,b:b/count,opaque};
+};
+for(const kind of ['hab','quarters','storage','bridge','lab','factory']) {
+  const p=materialStats(kind),luma=.2126*p.r+.7152*p.g+.0722*p.b;
+  check(p.opaque,'Village '+kind+' material is opaque across its complete cached texture');
+  check(luma>170,'Village '+kind+' base retains readable mid/light values before local lighting');
+  check(Arch.floorTexture(kind)===Arch.floorTexture(kind),'Village '+kind+' reuses its static material cache');
+}
+const oak=materialStats('hab'),herb=materialStats('lab');
+check(oak.r-oak.b>45,'study oak has a warm timber colour rather than a grey deck');
+check(herb.g-herb.b>15&&herb.r-herb.b<35,'apothecary keeps a restrained sage-stone identity');
+// Observe the native bake's classified edges. Tests never rebuild their own
+// topology to decide which walls, openings or architectural details may exist.
+let nativeEdges,finished;const nativePaint=Arch.paint;
+Arch.paint=(g,geometry,options)=>{nativeEdges=options.edges;return nativePaint(g,geometry,options);};
+try{finished=Bake.bake(geo);}finally{Arch.paint=nativePaint;}
+const fg=finished.baseCv.getContext('2d'),study=geo.allRects.find(q=>q.z==='study');
+const edgeX=study.x1*geo.TILE,limits=[];
+for(let y=(study.y1+3)*geo.TILE;y<(study.y2-2)*geo.TILE;y+=3) {
+  let outer=0;
+  for(let d=5;d<=20;d++)if(fg.getImageData(edgeX-d,y,1,1).data[3]>1)outer=d;
+  limits.push(outer);
+}
+check(limits.every(d=>d>=8&&d<=16),'foundation transition stays narrow and attached to the actual outside wall');
+check(new Set(limits).size>1,'foundation soil and turf silhouette varies deterministically along an exterior');
+const walk=geo.allRects.find(q=>q.z==='walk'),wx=Math.floor((walk.x1+walk.x2+1)*geo.TILE/2);
+const wp=fg.getImageData(wx,(walk.y1+3)*geo.TILE,1,1).data;
+check(wp[3]===255&&wp[0]>wp[1]+15,'foundation planting never replaces the centre of an actual connecting route');
+const north=Arch.groupedEdges(nativeEdges).find(r=>r.z==='study'&&r.side==='n'&&r.exterior&&!r.door);
+const nx=north.start*geo.TILE,nw=(north.end-north.start+1)*geo.TILE,ny=north.y*geo.TILE,top=ny-Bake.WALL.up;
+const windowX=nx+nw/3,windowY=top+Bake.WALL.up*.49;
+const pixel=(x,y)=>[...fg.getImageData(Math.floor(x),Math.floor(y),1,1).data];
+const reveal=pixel(windowX+6.3,windowY),timber=pixel(windowX-7.5,windowY),glass=pixel(windowX+3,windowY-2);
+check(reveal[0]<timber[0]&&reveal[1]<timber[1],'round window retains a visibly darker inset behind its thick timber frame');
+check(glass[1]>glass[0]&&glass[2]>glass[0]*.85&&glass[3]===255,'window glass is a distinct opaque reflected material, not an additive glow');
+const moss=fg.getImageData(nx,Math.floor(top-5),Math.floor(nw),4).data,greens=new Set();
+for(let i=0;i<moss.length;i+=4)if(moss[i+1]>moss[i]+8&&moss[i+1]>moss[i+2]*1.2&&moss[i+3]>240)
+  greens.add(moss[i]+','+moss[i+1]+','+moss[i+2]);
+check(greens.size>5,'moss crowns have coherent clumped tonal variation within their existing cap');
+const northDoor=finished.architecture.openings.find(o=>o.side==='n'),door=finished.doorOccluders[0];
+for(const dy of [2,5,8]) {
+  const x=Math.floor((northDoor.x0+northDoor.x1)/2-door.x),y=Math.floor(northDoor.foot-dy-door.y);
+  check(door.image.getContext('2d').getImageData(x,y,1,1).data[3]===0,'carved entry leaves the actual raised doorway throat clear at foot level '+dy);
+}
+const occupiedHearth=model.serialize();occupiedHearth.props.push({id:'existing-hearth',t:'hs_hearth',x:2,y:2,w:1,h:1});
+const noDuplicate=Bake.bake(Model.create(occupiedHearth).projectGeometry());
+const hearthBox={x:Math.floor(nx+nw/2-12),y:Math.floor(ny+8-24),w:24,h:24};
+check(!Buffer.from(fg.getImageData(hearthBox.x,hearthBox.y,hearthBox.w,hearthBox.h).data)
+  .equals(Buffer.from(noDuplicate.baseCv.getContext('2d').getImageData(hearthBox.x,hearthBox.y,hearthBox.w,hearthBox.h).data)),
+  'an existing saved hearth suppresses the fitted architectural hearth instead of duplicating it');
+const stateCv=createCanvas(geo.W,geo.H),stateCtx=stateCv.getContext('2d');
+stateCtx.globalAlpha=.3;stateCtx.globalCompositeOperation='multiply';stateCtx.translate(2,3);
+const transform=stateCtx.getTransform(),incomingAlpha=stateCtx.globalAlpha;Arch.paint(stateCtx,geo,{edges:nativeEdges,wallUp:Bake.WALL.up});
+check(stateCtx.globalAlpha===incomingAlpha&&stateCtx.globalCompositeOperation==='multiply','wall, glass and hearth painters restore caller opacity and composition');
+check(stateCtx.getTransform().e===transform.e&&stateCtx.getTransform().f===transform.f,'rounded construction restores the caller projection transform');
+check(JSON.stringify(model.serialize())===docBefore&&topology()===navigationBefore,'richer construction leaves the native document and complete navigation topology untouched');
 // A sealed room must never acquire an inviting fake entrance from the art.
 const sealedDoc=model.serialize();sealedDoc.props.push({id:'seal',t:'airlock',x:1,y:19,w:1,h:1,block:false,door:'closed'});
 mode='village';const sealed=Bake.bake(Model.create(sealedDoc).projectGeometry());

@@ -387,7 +387,11 @@ const StationUI = typeof document === 'undefined' ? {} : (() => {
     // back to its default — so an unknown or future-version id can never blank the frame.
     // Applied here rather than only in the picker so it survives a reload.
     if (typeof Terrain !== 'undefined' && Terrain.setGround) Terrain.setGround(s.backdrop);
-    if (typeof SpaceBG !== 'undefined' && SpaceBG.setBackdrop) SpaceBG.setBackdrop(s.backdrop);
+    // Automatic text-scale/layout refreshes reapply these settings on resize.
+    // Keep a selected realm's background in effect without changing the saved
+    // native backdrop used by Original view.
+    if (typeof SpaceBG !== 'undefined' && SpaceBG.setBackdrop) SpaceBG.setBackdrop(
+      typeof HearthsteadRealm !== 'undefined' && HearthsteadRealm.active() ? 'realm' : s.backdrop);
     // CRT LEVEL — FULL or DULLED, and nothing turns the tube off. DULLED thins the SCREEN-SPACE
     // glass over the HTML (style.css body.crt-dull lowers the --scan-* trough alphas and the page
     // vignette, and tightens the phosphor halo in the prose containers). The station feed is
@@ -1761,7 +1765,7 @@ const StationUI = typeof document === 'undefined' ? {} : (() => {
       return;
     }
     ul.innerHTML = present.map((a, i) =>
-      '<li class="crew-row" role="button" tabindex="0" aria-label="' + (present.length > 1 ? 'Show sessions with ' + esc(a.name || a.id) + '; Shift+F10 for the dossier" aria-keyshortcuts="Shift+F10' : 'Open dossier for ' + esc(a.name || a.id)) + '" data-i="' + i + '" data-agent-id="' + esc(a.id) + '" style="--ci:' + i + '">' +
+      '<li class="crew-row" role="button" tabindex="0" aria-label="' + (present.length > 1 ? 'Show sessions with ' + esc(a.name || a.id) + '; Shift+F10 for the dossier" aria-keyshortcuts="Shift+F10' : 'Open dossier for ' + esc(a.name || a.id)) + '" data-i="' + i + '" data-agent-id="' + esc(a.id) + '" style="--ci:' + i + ';--mw-agent-color:' + esc(a.color || '') + '">' +
       crewPortrait(a) +
       '<span class="dot on"></span>' +
       '<div class="crew-main">' +
@@ -8802,7 +8806,7 @@ const StationUI = typeof document === 'undefined' ? {} : (() => {
   function goToNotif(go) {
     if (!go) return false;
     if (go.ws && typeof Workstreams !== 'undefined' && Workstreams.get && !Workstreams.get(go.ws)) { toast('that session was deleted', 'warn'); return false; }   // the bell stays: it opened nothing
-    if (go.ws && typeof App !== 'undefined' && App.openWorkstream) { App.openWorkstream(go.ws); if (open.notifs) workConversation('notifs'); return true; }   // the session is the point: step the bell aside, keep a way back
+    if (go.ws && typeof App !== 'undefined' && App.openWorkstream) { App.openWorkstream(go.ws); if (open.notifs) workConversation('notifs'); else document.dispatchEvent(new CustomEvent('starnet:conversation-view')); return true; }   // the session is the point: step the bell aside, keep a way back
     if (go.term) { openTerm(go.term, go.section); return true; }
     return false;
   }
@@ -11101,6 +11105,7 @@ const StationUI = typeof document === 'undefined' ? {} : (() => {
   function workConversation(from) {
     if (!open[from]) return;
     minimizeTerm(from);
+    document.dispatchEvent(new CustomEvent('starnet:conversation-view'));
     const nav = $('#comms-workpath'); if (!nav) return;
     nav.replaceChildren(); nav.hidden = false;
     const b = mkEl('button', 'work-back', '‹ BACK TO ' + (WORK_LABELS[from] || from.toUpperCase())); b.type = 'button';

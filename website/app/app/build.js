@@ -6625,6 +6625,7 @@ const Build = (() => {
     if (typeof PropSprites === 'undefined') return;
     const list = station.props();
     if(PropSprites.setSurfaceLayout)PropSprites.setSurfaceLayout(list);
+    if(PropSprites.setRoomGeometry)PropSprites.setRoomGeometry(cacheGeo,true);
     if (!list.length) return;
     PropSprites.setCtx(ctx); PropSprites.setNow(now);
     // MOUNT LIFT — resolved per frame through station.mountOf, the SAME seam world.js draws through.

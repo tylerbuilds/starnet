@@ -93,7 +93,7 @@ const WorldRenderer = (() => {
   function create(options) {
     options = options || {};
     let geometry = null, baked = null, lighting = null, frame = null, preparedLight = null, presentationFixtures = [];
-    let frames = 0, rebuilds = 0, entityCount = 0, lastStart = 0, startedAt = 0;
+    let frames = 0, rebuilds = 0, entityCount = 0, lastStart = 0, startedAt = 0, villageLighting = false;
     let elapsed = [], durations = [], lightDurations = [], lightingMs = 0;
     const push = (array, value) => { array.push(value); if (array.length > FRAME_WINDOW) array.shift(); };
     const canLight = () => !classic && typeof WorldLight !== 'undefined';
@@ -103,7 +103,9 @@ const WorldRenderer = (() => {
       const timestamp = finite(frame.now, startedAt);
       if (lastStart && timestamp > lastStart && timestamp - lastStart < 1000) push(elapsed, timestamp - lastStart);
       lastStart = timestamp;
-      if (frame.geo !== geometry || frame.cache !== baked) {
+      const village = typeof HearthsteadRealm !== 'undefined' && HearthsteadRealm.active() && !HearthsteadRealm.dark();
+      if (frame.geo !== geometry || frame.cache !== baked || village !== villageLighting) {
+        villageLighting = village;
         geometry = frame.geo; baked = frame.cache; rebuilds++;
         const projection = typeof PropRemaster !== 'undefined' && PropRemaster.isProjection();
         const fill = baked.lamps || baked.flickers || [], practical = baked.wallFixtures || [];
@@ -119,8 +121,16 @@ const WorldRenderer = (() => {
         })) : fill.concat(practical);
         if (canLight()) {
           if (!lighting) lighting = WorldLight.create({ quality: 'high', wallAmbient: .16, fixtureTint: .16, propTint: .48 });
-          if (typeof IndustrialTextures !== 'undefined' && IndustrialTextures.enabled() && lighting.configure)
-            lighting.configure(IndustrialTextures.lighting);
+          if (lighting.configure) {
+            // These are receiver settings for the existing room masks, not a
+            // screen/background filter. Reset every overridden value on return
+            // to Orthanc or Original; the native ambient levels still order
+            // low/medium/high light and every real emitter keeps its state.
+            const profile = Object.assign({ wallAmbient: .16, fixtureTint: .16, propTint: .48, ambientLift: 0 },
+              typeof IndustrialTextures !== 'undefined' && IndustrialTextures.enabled() ? IndustrialTextures.lighting : {});
+            if (villageLighting) Object.assign(profile, { wallAmbient: .12, ambientLift: .20, fixtureTint: .10, propTint: .42 });
+            lighting.configure(profile);
+          }
           lighting.setGeometry(geometry, { width: baked.W, height: baked.H,
             tileSize: geometry.TILE, interiorPath: baked.interiorPath, interiorMask: baked.interiorCv, surfaceMask: baked.baseCv,
             surfaceChunks: baked.chunks });
@@ -145,8 +155,12 @@ const WorldRenderer = (() => {
     }
     function prepareLight(lights, params) {
       if (!lighting || classic) return false;
+      const ambient = typeof StationBake !== 'undefined' && StationBake.LIGHT ? finite(StationBake.LIGHT.ambient, .82) : .82;
       preparedLight = Object.assign({ lights: lights || [], fixtures: presentationFixtures, fixtureGain: .79,
-        now: frame.now, reducedMotion: !!frame.reducedMotion }, params || {});
+        ambient, now: frame.now, reducedMotion: !!frame.reducedMotion }, params || {});
+      // An omitted optional parameter must not inherit a preceding realm's
+      // effective ambient from WorldLight's retained configuration.
+      preparedLight.ambient = Math.max(0, finite(preparedLight.ambient, ambient)) * (villageLighting ? .82 : 1);
       // Prepare before the depth pass: a CRT that stops working must stop lighting
       // its operator and casting a shadow in this very frame, including after rebake.
       if (lighting.prepare) lighting.prepare(preparedLight);

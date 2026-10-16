@@ -1,7 +1,10 @@
 # Work on the visual fork
 
-**Hearthstead** is Tyler's cosy countryside skin for [StarNet](https://github.com/tylerbuilds/starnet):
+**Middlework** is a cosy countryside presentation for [StarNet](https://github.com/tylerbuilds/starnet):
 parchment panels, garden greens, brass details, timber rooms and original pastoral artwork.
+Its internal theme/storage name remains Hearthstead for compatibility. The
+[visual refinement](docs/MIDDLEWORK-REFINEMENT.md) and
+[phone controls](docs/MIDDLEWORK-MOBILE-REFINEMENT.md) guides describe the current presentation.
 Start the local preview with Node.js 18 or later; no package installation is needed:
 
 ```bash
@@ -100,19 +103,17 @@ The project works with original meadow/foundry backgrounds and drawn cottages wh
 this external pack is absent. The paid pack mount belongs to the static preview;
 using your own imported background also works in the normal frontend.
 
-For Tyler's current local preview the external directory holds three village maps
-and six cottage/building icons fetched from his Drive library. Keep the original
-pack files and private provenance outside Git when pushing the public fork.
+Keep original pack files and private provenance outside Git when pushing the
+public fork. They are optional local inputs, not public distribution assets.
 
 ## Keep the current Station as the working runtime
 
-This is a separate checkout of the public fork. The existing Zeus Station has
-additional local integrations and remains the working runtime. Starting `npm start`
-here would start this fork's sidecar; the visual preview is the appropriate command
-while that Station is running.
+Use a separate checkout of the public fork when preparing visuals for a Station
+with additional local integrations. Starting `npm start` here starts this fork's
+sidecar; use the visual preview while another Station is the working runtime.
 
 Prepare a separate integration branch based on the current Station and merge this
-visual branch into it. Keep private Zeus code in that private branch; only the
+visual branch into it. Keep private integration code in that private branch; only the
 portable visual branch belongs on the public fork. Review the small shared renderer
 hooks after each upstream merge. Before deployment, verify the real crew, saved
 layout, settings and agent controls. The static preview does not prove that live integration. Desktop packaging follows the upstream [source guide](README.md#run-from-source)

@@ -1111,3 +1111,11 @@ test/hearthstead-solidity.test.js
 test/middlework-architecture.test.js
 test/middlework-residents.test.js
 test/world-presentation-alpha.test.js
+test/middlework-backdrop-settings.test.js
+test/middlework-lighting.test.js
+test/middlework-furnishings.test.js
+test/middlework-interface.test.js
+test/middlework-inspection.test.js
+test/middlework-mobile.test.js
+test/middlework-touch.test.js
+test/middlework-conversation-handoff.test.js

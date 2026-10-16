@@ -1,0 +1,224 @@
+/* A compact cabinet around the same world and native panels. Desktop styling
+   and preferences stay independent; Original retains its native colours. */
+#mw-phone-nav,#mw-phone-backdrop,.mw-phone-close,.mw-phone-tools-head { display:none; }
+#mw-phone-nav[hidden],#mw-phone-backdrop[hidden],.mw-phone-close[hidden] { display:none!important; }
+html.mw-phone body { --mw-phone-proof-inset:0px; }
+/* The safe static preview has a real, visible notice with navigation links.
+   Reserve its footer without changing the production application's viewport. */
+html.mw-phone body.hs-visual-preview { --mw-phone-proof-inset:54px; }
+html.mw-phone body.hs-visual-preview #hs-preview-notice { width:calc(100vw - 12px)!important; max-width:none!important; padding:5px 8px!important; border-radius:8px!important; line-height:1.4!important; }
+html.mw-phone body:not(.hud-mode) #screen-game.active {
+  position:fixed; inset:0 auto auto 0; width:calc(100vw * var(--sn-unzoom,1)); height:calc((100dvh - var(--mw-phone-proof-inset)) * var(--sn-unzoom,1));
+  min-width:0; min-height:0; overflow:hidden;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:calc(52px * var(--sn-unzoom,1)) minmax(0,1fr) calc(58px * var(--sn-unzoom,1))!important;
+  grid-template-areas:'top' 'center' 'phone'!important;
+  padding:calc(max(6px,env(safe-area-inset-top)) * var(--sn-unzoom,1)) calc(max(6px,env(safe-area-inset-right)) * var(--sn-unzoom,1)) calc(max(6px,env(safe-area-inset-bottom)) * var(--sn-unzoom,1)) calc(max(6px,env(safe-area-inset-left)) * var(--sn-unzoom,1));
+  gap:calc(6px * var(--sn-unzoom,1));
+}
+html.mw-phone body:not(.hud-mode) #screen-game.active > #stage-wrap {
+  display:block!important; min-width:0; min-height:0; width:100%; height:100%; grid-area:center;
+  border-width:calc(3px * var(--sn-unzoom,1)); border-radius:10px;
+}
+html.mw-phone body:not(.hud-mode) #screen-game.active :is(#crew-resizer,#comms-resizer,#crew-vresizer,#crew-show,#crew-hide,#comms-collapse) { display:none!important; }
+html.mw-phone body:not(.hud-mode) #screen-game.active > :is(#left,#chat-panel,#bottombar) { display:none!important; }
+html.mw-phone body:not(.hud-mode) #screen-game.active > #mw-phone-nav {
+  display:flex; grid-area:phone; gap:8px; align-items:stretch; min-width:0;
+  zoom:var(--sn-unzoom,1); --cz:1; padding:4px 0;
+}
+html.mw-phone #mw-phone-nav > button {
+  display:flex; flex:1 1 0; align-items:center; justify-content:center; gap:6px; min-width:0; min-height:46px;
+  padding:8px 10px; border:1px solid var(--ui-edge,var(--ph-dim)); border-radius:9px;
+  color:var(--ph-bright); background:var(--panel); font:15px/1.2 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  cursor:pointer; text-shadow:none;
+}
+html.mw-phone .mw-phone-crew-count { display:inline-grid; place-items:center; min-width:21px; height:21px; padding:0 4px; border-radius:50%; background:var(--panel2); color:var(--ph); font-size:12px; }
+html.mw-phone #mw-phone-nav > button:focus-visible,html.mw-phone .mw-phone-close:focus-visible { outline:2px solid var(--ph-bright); outline-offset:2px; }
+html.mw-phone #mw-phone-backdrop {
+  display:block; position:fixed; z-index:80; inset:0; width:100%; height:100%; margin:0; border:0;
+  background:#15221870; border-radius:0; cursor:pointer; box-shadow:none;
+}
+html.mw-phone.mw-phone-overlay #logo { visibility:hidden; }
+html.mw-phone body:not(.hud-mode) #screen-game.active > :is(#left,#chat-panel,#bottombar).mw-phone-sheet {
+  display:flex!important; position:fixed; grid-area:auto; z-index:90; inset:auto;
+  left:calc(max(6px,env(safe-area-inset-left)) * var(--sn-unzoom,1));
+  right:auto; top:calc((var(--mw-phone-vtop,0px) + max(6px,env(safe-area-inset-top))) * var(--sn-unzoom,1));
+  width:calc((100vw - max(6px,env(safe-area-inset-left)) - max(6px,env(safe-area-inset-right))) * var(--sn-unzoom,1));
+  height:calc((var(--mw-phone-vh,100dvh) - var(--mw-phone-proof-inset) - max(6px,env(safe-area-inset-top)) - max(6px,env(safe-area-inset-bottom))) * var(--sn-unzoom,1));
+  max-width:none; max-height:none; min-width:0; min-height:0; margin:0; padding:0;
+  flex-direction:column; align-items:stretch; overflow:hidden; border-radius:12px; border:1px solid var(--ui-edge,var(--ph-dim));
+  background:var(--panel); box-shadow:0 12px 44px #14211755; transform:none; transition:none;
+}
+html.mw-phone body:not(.hud-mode) #screen-game.active #bottombar.mw-phone-sheet { zoom:1; --cz:var(--sn-unzoom,1); padding:calc(10px * var(--sn-unzoom,1)); gap:calc(8px * var(--sn-unzoom,1)); overflow-y:auto; }
+html.mw-phone body:not(.hud-mode) #screen-game.active .mw-phone-sheet > h3,
+html.mw-phone .mw-phone-tools-head {
+  display:flex; flex:0 0 auto; align-items:center; justify-content:space-between; gap:8px;
+  min-height:58px; padding:6px 9px; margin:0; border-radius:11px 11px 0 0;
+}
+html.mw-phone .mw-phone-tools-head { zoom:var(--sn-unzoom,1); --cz:1; }
+html.mw-phone .mw-phone-tools-head h2 { font-size:21px; color:var(--ph-bright); }
+html.mw-phone .mw-phone-close { display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; min-width:70px; min-height:46px; padding:8px 10px; border:1px solid var(--ui-edge,var(--ph-dim)); border-radius:8px; color:var(--ph-bright); background:var(--panel2); font:14px/1.2 system-ui,sans-serif; cursor:pointer; }
+html.mw-phone body:not(.hud-mode) #screen-game.active .mw-phone-sheet .h3-right { display:flex; align-items:center; margin-left:auto; gap:6px; }
+html.mw-phone body:not(.hud-mode) #screen-game.active #chat-panel.mw-phone-sheet :is(#chat-log,#gc-log) { min-height:0; flex:1 1 auto; overflow:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+html.mw-phone body:not(.hud-mode) #screen-game.active #chat-panel.mw-phone-sheet #chat-inputrow { flex:0 0 auto; min-width:0; margin-top:0; padding:calc(7px * var(--sn-unzoom,1)); gap:calc(6px * var(--sn-unzoom,1)); }
+html.mw-phone body:not(.hud-mode) #screen-game.active #chat-panel.mw-phone-sheet :is(.comms-idbar,.comms-workpath) { flex:0 0 auto; min-width:0; }
+html.mw-phone body:not(.hud-mode) #screen-game.active #chat-panel.mw-phone-sheet :is(.chat-editline,.chat-tools) { min-width:0; flex-wrap:wrap; gap:calc(6px * var(--sn-unzoom,1)); }
+html.mw-phone body:not(.hud-mode) #screen-game.active #chat-panel.mw-phone-sheet #chat-input { flex:1 1 0; min-width:0; min-height:calc(46px * var(--sn-unzoom,1)); max-height:calc(124px * var(--sn-unzoom,1)); font-size:16px; line-height:1.45; }
+html.mw-phone body:not(.hud-mode) #screen-game.active .mw-phone-sheet :is(button,input:not([type='checkbox']):not([type='radio']),select,summary) { min-height:calc(46px * var(--sn-unzoom,1)); }
+html.mw-phone body:not(.hud-mode) #screen-game.active #chat-panel.mw-phone-sheet :is(.chat-attach-btn,.voice-toggle,.mic-btn,.chat-stop,.chat-send) { min-width:calc(46px * var(--sn-unzoom,1)); width:auto; height:auto; }
+html.mw-phone body:not(.hud-mode) #screen-game.active #chat-panel.mw-phone-sheet #chat-attach-strip .rm { display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; min-width:calc(46px * var(--sn-unzoom,1)); padding:4px; }
+html.mw-phone body:not(.hud-mode) #screen-game.active #chat-panel.mw-phone-sheet #comms-workpath .work-dismiss { min-width:calc(46px * var(--sn-unzoom,1)); }
+html.mw-phone body:not(.hud-mode) #screen-game.active #chat-panel.mw-phone-sheet #model-dock { right:6px; width:min(350px,calc(100% - 12px)); max-width:calc(100% - 12px); min-height:0; max-height:calc(var(--mw-phone-picker-room,320px) * var(--sn-unzoom,1)); overflow-y:auto; overscroll-behavior:contain; }
+html.mw-phone body:not(.hud-mode) #screen-game.active #chat-panel.mw-phone-sheet #chat-slash { max-height:calc(var(--mw-phone-picker-room,320px) * var(--sn-unzoom,1)); overflow-y:auto; }
+/* A landscape phone or an open software keyboard has much less vertical room.
+   Keep real controls on two compact rows, with a scrollable tool shelf and draft.
+   The typography and physical touch targets stay the same size. */
+html.mw-phone.mw-phone-short body:not(.hud-mode) #screen-game.active #chat-panel.mw-phone-sheet > h3 { min-height:50px; padding:2px 7px; }
+html.mw-phone.mw-phone-short body:not(.hud-mode) #screen-game.active #chat-panel.mw-phone-sheet #comms-idbar { padding:calc(2px * var(--sn-unzoom,1)) calc(5px * var(--sn-unzoom,1)); margin:0; gap:calc(6px * var(--sn-unzoom,1)); }
+html.mw-phone.mw-phone-short body:not(.hud-mode) #screen-game.active #chat-panel.mw-phone-sheet .comms-portrait { width:calc(28px * var(--sn-unzoom,1)); height:calc(32px * var(--sn-unzoom,1)); flex-basis:calc(28px * var(--sn-unzoom,1)); }
+html.mw-phone.mw-phone-short body:not(.hud-mode) #screen-game.active #chat-panel.mw-phone-sheet .comms-portrait img { max-width:100%; max-height:100%; }
+html.mw-phone.mw-phone-short body:not(.hud-mode) #screen-game.active #chat-panel.mw-phone-sheet .comms-identity { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:6px; }
+html.mw-phone.mw-phone-short body:not(.hud-mode) #screen-game.active #chat-panel.mw-phone-sheet .comms-overline { display:none; }
+html.mw-phone.mw-phone-short body:not(.hud-mode) #screen-game.active #chat-panel.mw-phone-sheet .comms-agent-model { max-width:calc(150px * var(--sn-unzoom,1)); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+html.mw-phone.mw-phone-short body:not(.hud-mode) #screen-game.active #chat-panel.mw-phone-sheet #comms-workpath { padding:calc(2px * var(--sn-unzoom,1)) calc(6px * var(--sn-unzoom,1)); margin:0; }
+html.mw-phone.mw-phone-short body:not(.hud-mode) #screen-game.active #chat-panel.mw-phone-sheet #chat-inputrow {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.8fr); grid-auto-flow:row;
+  align-items:center; column-gap:calc(6px * var(--sn-unzoom,1)); row-gap:calc(4px * var(--sn-unzoom,1));
+  padding:calc(4px * var(--sn-unzoom,1)); margin:0; min-height:0;
+}
+html.mw-phone.mw-phone-short body:not(.hud-mode) #screen-game.active #chat-panel.mw-phone-sheet #chat-inputrow > .chat-editline { grid-column:1; grid-row:1; min-width:0; padding:calc(2px * var(--sn-unzoom,1)); }
+html.mw-phone.mw-phone-short body:not(.hud-mode) #screen-game.active #chat-panel.mw-phone-sheet #chat-input {
+  height:calc(46px * var(--sn-unzoom,1))!important; min-height:calc(46px * var(--sn-unzoom,1)); max-height:calc(46px * var(--sn-unzoom,1)); overflow-y:auto; padding:calc(4px * var(--sn-unzoom,1));
+}
+html.mw-phone.mw-phone-short body:not(.hud-mode) #screen-game.active #chat-panel.mw-phone-sheet .chat-send { margin:0; }
+html.mw-phone.mw-phone-short body:not(.hud-mode) #screen-game.active #chat-panel.mw-phone-sheet #chat-inputrow > .chat-tools {
+  grid-column:2; grid-row:1; display:flex; flex-wrap:nowrap; min-width:0; max-width:100%; overflow-x:auto; overflow-y:hidden;
+  gap:calc(4px * var(--sn-unzoom,1)); padding:0; margin:0; overscroll-behavior:contain;
+}
+html.mw-phone.mw-phone-short body:not(.hud-mode) #screen-game.active #chat-panel.mw-phone-sheet .chat-tools > :is(button,.model-dock-toggle) { flex:0 0 auto; margin:0; }
+html.mw-phone.mw-phone-short body:not(.hud-mode) #screen-game.active #chat-panel.mw-phone-sheet #chat-output-checks { grid-column:1; grid-row:2; min-width:0; margin:0; padding:0; }
+html.mw-phone.mw-phone-short body:not(.hud-mode) #screen-game.active #chat-panel.mw-phone-sheet #chat-output-checks > summary { display:flex; align-items:center; min-height:calc(46px * var(--sn-unzoom,1)); padding:0 4px; }
+html.mw-phone.mw-phone-short body:not(.hud-mode) #screen-game.active #chat-panel.mw-phone-sheet #chat-output-checks[open] .output-check-body { position:absolute; left:4px; right:4px; bottom:calc(112px * var(--sn-unzoom,1)); z-index:12; max-height:calc((var(--mw-phone-vh,100dvh) - var(--mw-phone-proof-inset) - 150px) * var(--sn-unzoom,1)); overflow:auto; background:var(--panel); box-shadow:0 6px 20px #14211740; }
+html.mw-phone.mw-phone-short body:not(.hud-mode) #screen-game.active #chat-panel.mw-phone-sheet #chat-attach-strip { grid-column:2; grid-row:2; min-width:0; max-width:100%; flex-wrap:nowrap; overflow-x:auto; }
+html.mw-phone.mw-phone-short body:not(.hud-mode) #screen-game.active #chat-panel.mw-phone-sheet #chat-charcount { grid-column:1 / -1; grid-row:3; }
+html.mw-phone.mw-phone-short body:not(.hud-mode) #screen-game.active #chat-panel.mw-phone-sheet #chat-queued { max-height:calc(46px * var(--sn-unzoom,1)); overflow-y:auto; }
+html.mw-phone body:not(.hud-mode) #screen-game.active .mw-phone-sheet > h3 :is(button,select) { min-width:44px; min-height:46px; }
+/* These native header subtrees already cancel the body text zoom. Their
+   controls therefore take unscaled physical targets, unlike composer buttons. */
+html.mw-phone body:not(.hud-mode) #screen-game.active .mw-phone-sheet :is(#mw-phone-close-crew,#mw-phone-close-comms,#mw-phone-close-tools,#crew-search-toggle,#ws-new,#ws-addproject,#ws-tab-sessions,#ws-tab-projects) { min-height:46px; }
+html.mw-phone body:not(.hud-mode) #screen-game.active #left.mw-phone-sheet #crew { max-height:42%!important; padding:calc(6px * var(--sn-unzoom,1)); overflow-y:auto; flex:0 0 auto; overscroll-behavior:contain; }
+html.mw-phone body:not(.hud-mode) #screen-game.active #left.mw-phone-sheet .crew-row { min-height:calc(56px * var(--sn-unzoom,1)); }
+/* Hover-only native actions must be visible on touch screens. Keep the actual
+   buttons, and give session actions their own inbox column so the live status
+   remains readable rather than being replaced by the menu affordance. Top-align
+   actions so a native title reveal cannot move a button during a touch click. */
+html.mw-phone body:not(.hud-mode) #screen-game.active #left.mw-phone-sheet #crew .crew-dossier {
+  position:static; flex:0 0 auto; align-self:flex-start; margin:0;
+  opacity:1; min-width:calc(46px * var(--sn-unzoom,1));
+}
+html.mw-phone body:not(.hud-mode) #screen-game.active #left.mw-phone-sheet .ws-row:not(.renaming) > .ws-kebab {
+  display:inline-flex; align-items:center; justify-content:center; align-self:flex-start; flex:0 0 auto;
+  min-width:calc(46px * var(--sn-unzoom,1)); min-height:calc(46px * var(--sn-unzoom,1)); padding:2px;
+  color:var(--ph); border:1px solid var(--ui-edge,var(--ph-dim)); border-radius:6px;
+}
+html.mw-phone body:not(.hud-mode) #screen-game.active #left.mw-phone-sheet .ws-row:not(.renaming) > .ws-meta:not(:empty) { display:block; }
+html.mw-phone body.rows-inbox:not(.hud-mode) #screen-game.active #left.mw-phone-sheet #workstreams .ws-row:not(.renaming) {
+  grid-template-columns:12px minmax(0,1fr) auto auto calc(46px * var(--sn-unzoom,1));
+  grid-template-areas:'dot agent pin meta actions' '. title title title actions' 'recpt recpt recpt recpt actions';
+}
+html.mw-phone body.rows-inbox:not(.hud-mode) #screen-game.active #left.mw-phone-sheet #workstreams .ws-row:not(.renaming) > .ws-kebab { grid-area:actions; }
+html.mw-phone body:not(.hud-mode) > .ws-menu {
+  left:calc(12px * var(--sn-unzoom,1))!important; top:calc((var(--mw-phone-vtop,0px) + 12px) * var(--sn-unzoom,1))!important;
+  width:calc((100vw - 24px) * var(--sn-unzoom,1)); min-width:0;
+  max-height:calc((var(--mw-phone-vh,100dvh) - var(--mw-phone-proof-inset) - 24px) * var(--sn-unzoom,1));
+  overflow-y:auto; overscroll-behavior:contain;
+}
+html.mw-phone body:not(.hud-mode) > .ws-menu .ws-menu-item { min-height:calc(46px * var(--sn-unzoom,1)); flex:0 0 auto; }
+html.mw-phone body:not(.hud-mode) #screen-game.active #left.mw-phone-sheet #ws-wrap { min-height:0; overflow:hidden; margin-top:calc(8px * var(--sn-unzoom,1)); }
+html.mw-phone body:not(.hud-mode) #screen-game.active #left.mw-phone-sheet #workstreams { overscroll-behavior:contain; }
+html.mw-phone body:not(.hud-mode) #screen-game.active #left.mw-phone-sheet :is(.ws-head,.ws-rail-search) { flex-shrink:0; }
+html.mw-phone body:not(.hud-mode) #screen-game.active #bottombar.mw-phone-sheet :is(.bb-group,.bb-right,.widget-rail,#term-strip) { width:100%; max-width:100%; min-width:0; flex:0 0 auto; margin:0; }
+html.mw-phone body:not(.hud-mode) #screen-game.active #bottombar.mw-phone-sheet .bb-group { display:block; }
+html.mw-phone body:not(.hud-mode) #screen-game.active #bottombar.mw-phone-sheet .bb-group[hidden] { display:none; }
+html.mw-phone body:not(.hud-mode) #screen-game.active #bottombar.mw-phone-sheet .bb-group > .bb-grp { width:100%; justify-content:flex-start; text-align:left; }
+html.mw-phone body:not(.hud-mode) #screen-game.active #bottombar.mw-phone-sheet .bb-menu { position:static; left:0!important; top:auto; bottom:auto; width:100%!important; max-width:100%!important; min-width:0; margin:4px 0; transform:none; animation:none; box-shadow:none; }
+html.mw-phone body:not(.hud-mode) #screen-game.active #bottombar.mw-phone-sheet .bb-menu .bb { width:100%; min-width:0; white-space:normal; }
+html.mw-phone body:not(.hud-mode) #screen-game.active #bottombar.mw-phone-sheet .bb-menu .bb-tx small { white-space:normal; }
+
+/* The useful status remains alongside the real wordmark; the Commander level
+   is available in the native dossier rather than occupying the narrow header. */
+html.mw-phone body:not(.hud-mode) #screen-game.active #topbar { min-width:0; padding:0 8px; justify-content:space-between; }
+html.mw-phone #logo-anchor { min-width:148px!important; }
+html.mw-phone .hs-wordmark { font-size:23px!important; gap:7px; }
+html.mw-phone .hs-wordmark img { width:26px; height:26px; }
+html.mw-phone #logo .logo-img { height:25px; }
+html.mw-phone body:not(.hud-mode) #screen-game.active #topbar :is(#wr-top,#tb-station,.tb-sep) { display:none!important; }
+html.mw-phone #topbar .tb-stats { margin-left:auto; min-width:0; }
+html.mw-phone #topbar .tb-status { padding:0 3px; min-width:0; }
+html.mw-phone #topbar .tb-connection { gap:4px; }
+html.mw-phone #topbar #sig { font-size:9px; letter-spacing:0; }
+html.mw-phone #topbar #status-pill { font:11px/1.25 system-ui,sans-serif; letter-spacing:0; }
+html.mw-phone body:not(.hud-mode) #screen-game.active #topbar .tb-stats { flex:0 1 auto; min-width:0; padding:0; }
+html.mw-phone body:not(.hud-mode) #screen-game.active #topbar .tb-status { margin:0; padding:0; border:0; min-width:0; gap:3px; }
+html.mw-phone body:not(.hud-mode) #screen-game.active #topbar .tb-connection { min-width:0; min-height:46px; height:46px; gap:4px; padding:4px 6px; }
+html.mw-phone body:not(.hud-mode) #screen-game.active #topbar .tb-link-copy { flex-direction:column; align-items:flex-start; gap:2px; min-width:0; }
+html.mw-phone body:not(.hud-mode) #screen-game.active #topbar .tb-link-mark { display:none; }
+html.mw-phone body:not(.hud-mode) #screen-game.active #topbar #sig { display:block; font-size:9px!important; line-height:1.1; letter-spacing:0!important; }
+html.mw-phone body:not(.hud-mode) #screen-game.active #topbar #status-pill { font:11px/1.2 system-ui,sans-serif!important; padding:0; letter-spacing:0!important; gap:4px; }
+html.mw-phone body:not(.hud-mode) #screen-game.active #topbar #status-pill::before { width:4px; height:4px; }
+html.mw-phone body:not(.hud-mode) #screen-game.active #topbar #save-dot { display:block; position:static; font-size:9px; }
+html.mw-phone #hs-appearance-dock { top:8px; right:8px; max-width:calc(100% - 16px); gap:5px; zoom:var(--sn-unzoom,1); }
+html.mw-phone #hs-appearance-dock :is(#hs-realm-open,.hs-theme-toggle) { min-height:44px; padding:7px 9px; font-size:12px; }
+html.mw-phone #mw-room-reveal { max-width:calc(100% - 20px); left:10px; bottom:10px; }
+html.mw-phone #hs-realm-dialog { width:calc(100vw - 12px); top:calc(var(--mw-phone-vtop,0px) + 6px); bottom:auto; margin:0 auto; max-height:calc(var(--mw-phone-vh,100dvh) - var(--mw-phone-proof-inset) - 12px); border-radius:12px; }
+html.mw-phone #hs-realm-dialog .hs-realm-head { padding:15px; }
+html.mw-phone #hs-realm-dialog .hs-realm-body { padding:15px; }
+html.mw-phone #hs-realm-dialog .hs-realm-foot { padding:12px 15px; gap:10px; }
+html.mw-phone #hs-realm-dialog .hs-character-art { height:110px; }
+html.mw-phone #hs-realm-dialog .hs-character-art img { height:105px; width:90px; }
+html.mw-phone #hs-realm-dialog .hs-overseers strong { font-size:20px; }
+html.mw-phone #hs-realm-dialog :is(button,select) { min-height:46px; }
+html.mw-phone #hs-realm-dialog .hs-rooms { grid-template-columns:1fr; }
+
+/* Native dossiers and windows keep every control and the native close guard,
+   while their shell stays inside the visual viewport and their body scrolls. */
+html.mw-phone body:not(.hud-mode) #terms .term,
+html.mw-phone body:not(.hud-mode) #terms .term:is(.wide,.console,.term-sized,.term-moved) {
+  --term-w-panel:calc((100vw - 12px) * var(--sn-unzoom,1)); --term-w-wide:var(--term-w-panel);
+  left:calc(6px * var(--sn-unzoom,1))!important; top:calc((var(--mw-phone-vtop,0px) + 6px) * var(--sn-unzoom,1))!important;
+  width:var(--term-w-panel)!important; max-width:var(--term-w-panel)!important; min-width:0!important;
+  max-height:calc((var(--mw-phone-vh,100dvh) - var(--mw-phone-proof-inset) - 12px) * var(--sn-unzoom,1))!important;
+  transform:none!important; animation:none; min-height:0;
+}
+html.mw-phone body:not(.hud-mode) #terms .term .term-body { min-width:0; min-height:0; overflow:auto; overscroll-behavior:contain; padding:10px; }
+html.mw-phone body:not(.hud-mode) #terms .term .term-head { min-height:calc(54px * var(--sn-unzoom,1)); cursor:default; }
+html.mw-phone body:not(.hud-mode) #terms .term .term-title { min-width:0; white-space:normal; overflow-wrap:anywhere; font-size:18px; letter-spacing:0; }
+html.mw-phone body:not(.hud-mode) #terms .term .term-x { min-width:calc(46px * var(--sn-unzoom,1)); min-height:calc(46px * var(--sn-unzoom,1)); }
+html.mw-phone body:not(.hud-mode) #terms .term.console .term-body.term-console-body { flex-direction:column; padding:0; overflow:hidden; }
+html.mw-phone body:not(.hud-mode) #terms .term .con-rail { max-width:100%; width:100%; flex-direction:column; flex:0 0 auto; border-right:0; border-bottom:1px solid var(--ui-edge,var(--ph-dim)); }
+html.mw-phone body:not(.hud-mode) #terms .term .con-search { padding:6px; }
+html.mw-phone body:not(.hud-mode) #terms .term .con-rail-list { display:flex; flex-direction:row; gap:5px; flex:0 0 auto; padding:6px; overflow-x:auto; overflow-y:hidden; }
+html.mw-phone body:not(.hud-mode) #terms .term .con-rail-item { flex:0 0 auto; width:auto; min-height:calc(44px * var(--sn-unzoom,1)); white-space:nowrap; }
+html.mw-phone body:not(.hud-mode) #terms .term .con-pane { min-width:0; min-height:0; width:100%; flex:1 1 auto; overflow:auto; overscroll-behavior:contain; }
+html.mw-phone body:not(.hud-mode) #terms .term .con-col { min-width:0; min-height:0; flex:1 1 auto; }
+html.mw-phone body:not(.hud-mode) #terms .term .con-toptabs { flex-wrap:nowrap; overflow-x:auto; padding:6px; }
+html.mw-phone body:not(.hud-mode) #terms .agent-dossier .con-rail-top { max-height:calc(112px * var(--sn-unzoom,1)); overflow-y:auto; }
+html.mw-phone body:not(.hud-mode) #terms .agent-dossier .ag-hero { flex-wrap:wrap; padding:12px; gap:12px; }
+html.mw-phone body:not(.hud-mode) #terms .agent-dossier .ag-info { flex:1 1 150px; }
+html.mw-phone body:not(.hud-mode) #terms .agent-dossier .ag-name { overflow-wrap:anywhere; }
+html.mw-phone body:not(.hud-mode) #terms .term :is(.ag-grid,.ag-overview-grid,.con-two-col,.cf-grid) { grid-template-columns:minmax(0,1fr); }
+
+/* Existing first-run guidance remains readable, dismissible and attached to its
+   original handlers. These are layout rules, not a hidden tutorial state. */
+html.mw-phone .tut-coach { left:calc(8px * var(--sn-unzoom,1))!important; right:auto!important; top:auto!important; bottom:calc(76px * var(--sn-unzoom,1))!important; width:calc((100vw - 16px) * var(--sn-unzoom,1))!important; max-width:none; max-height:calc(45dvh * var(--sn-unzoom,1)); overflow:auto; padding:10px; }
+html.mw-phone .tut-coach-body { font:15px/1.45 system-ui,sans-serif; }
+html.mw-phone .tut-coach :is(.tut-coach-ok,.tut-coach-bail) { min-height:calc(46px * var(--sn-unzoom,1)); padding:8px 12px; }
+html.mw-phone .tut-brief { max-width:calc(100vw * var(--sn-unzoom,1) - 16px); max-height:50dvh; overflow:auto; }
+html.mw-phone .tut-brief-x { min-width:calc(46px * var(--sn-unzoom,1)); min-height:calc(46px * var(--sn-unzoom,1)); }
+html.mw-phone #nav-coach { left:calc(8px * var(--sn-unzoom,1)); right:auto; bottom:calc(76px * var(--sn-unzoom,1)); width:calc((100vw - 16px) * var(--sn-unzoom,1)); max-width:none; white-space:normal; flex-wrap:wrap; }
+html.mw-phone #nav-coach :is(button,.nav-coach-x) { min-height:calc(46px * var(--sn-unzoom,1)); }
+
+html:is([data-skin='hearthstead'],[data-skin='orthanc']) :is(#left > h3,#chat-panel > h3,.mw-phone-tools-head h2) { font-family:Hearthstead,Georgia,serif; letter-spacing:.045em; }
+html.mw-phone[data-skin='hearthstead'] :is(#mw-phone-nav > button,.mw-phone-close) { color:#334a35; background:#f5edda; border-color:#b8ad89; box-shadow:inset 0 1px 0 #fff8e8; }
+html.mw-phone[data-skin='orthanc'] #mw-phone-backdrop { background:#080b10a6; }
+@media(prefers-reduced-motion:reduce) { html.mw-phone :is(#mw-phone-nav,.mw-phone-sheet) { scroll-behavior:auto; } }

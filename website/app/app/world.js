@@ -2047,6 +2047,18 @@ const World = (() => {
     const c = uncurvePoint(toCanvas(ev));
     return c ? { x: (c.x - panX) / scale, y: (c.y - panY) / scale } : null;
   }
+  // Read-only room inspection uses the same inverse projection as native hit
+  // testing. Return labels only; selection, ownership and work stay native.
+  function roomInspectionAt(clientX, clientY) {
+    if (!cv || !geo || !station || !geo.origin || !Number.isFinite(clientX) || !Number.isFinite(clientY)) return null;
+    const box = cv.getBoundingClientRect();
+    if (!box.width || !box.height || clientX < box.left || clientX > box.right || clientY < box.top || clientY > box.bottom) return null;
+    const wp = toWorld({ clientX, clientY });
+    if (!wp) return null;
+    const tile = tileOf(wp.x, wp.y), id = roomOfLocalTile(tile.x, tile.y);
+    const room = id && station.roomById(id);
+    return room ? { id: room.id, name: room.name, kind: room.kind } : null;
+  }
   // the nearest PLACED body under the cursor — the hero (Overseer) OR any crew/summoned body —
   // returned as the body itself (so the hover nameplate can tag whichever one), else null.
   function agentHit(wp) {
@@ -6641,6 +6653,7 @@ const World = (() => {
     if (geo && geo.props && geo.props.length && typeof PropSprites !== 'undefined') {
       PropSprites.setCtx(ctx); PropSprites.setNow(now);
       if(PropSprites.setSurfaceLayout)PropSprites.setSurfaceLayout(geo.props);
+      if(PropSprites.setRoomGeometry)PropSprites.setRoomGeometry(geo);
       const leisureProps = new Set();
       for (const body of [agent, ...crew]) if (body) { if (body.usingProp) leisureProps.add(body.usingProp); if (body.watchProp) leisureProps.add(body.watchProp); }
       // Scan only a real transport item occupying a filter's tile. Ghost/tutorial
@@ -10977,7 +10990,7 @@ const World = (() => {
     pollFeed: () => pollFeedState(),
     pollShip: () => pollShipStats()
   });
-  return { init, rebake, frameReviewRoom, renderStill, renderStillOfTiles, crewFrames, crt: CRT, renderPace, slagLog: () => (slaglog ? slaglog.recent() : []),
+  return { init, rebake, frameReviewRoom, roomInspectionAt, renderStill, renderStillOfTiles, crewFrames, crt: CRT, renderPace, slagLog: () => (slaglog ? slaglog.recent() : []),
     // LINE WATCH: the Workflow panel pushes the step-test session it polls; reads today's numbers for a line
     noteStepTest, lineStatsFor: id => (lineStats.known ? (lineStats.byLine[id] || null) : null), pollLineStats,
     // a bay's live state — the lamp's own fold (WORKING only once the sidecar confirmed the run), with how long it has held

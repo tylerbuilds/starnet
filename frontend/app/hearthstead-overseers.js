@@ -8,8 +8,8 @@ const HearthsteadOverseers = (() => {
   const matches=b=>enabled()&&!!b&&(named(b.skin)||b.id==='ULTRON'||HearthsteadRealm.isLead(b));
   const profile=b=>HearthsteadRealm.isLead(b)||b.id==='ULTRON'?HearthsteadRealm.profile():HearthsteadRealm.PROFILES[String(b.skin||'').replace(/^hs_/,'')]||HearthsteadRealm.profile();
   const colors={
-    gandalf:{cloth:'#8d9289',shade:'#575f58',lining:'#bac0af',trim:'#d2c9aa',skin:'#dec3a0',hair:'#d8d5bf',boot:'#63513b'},
-    elrond:{cloth:'#53827b',shade:'#2e514e',lining:'#e0d7b6',trim:'#d1ba72',skin:'#dec09e',hair:'#383831',boot:'#514b3a'},
+    gandalf:{cloth:'#899b9b',shade:'#4b6268',lining:'#d1d3be',trim:'#d2c9aa',skin:'#e5c9a5',hair:'#e2deca',boot:'#63513b'},
+    elrond:{cloth:'#3c797b',shade:'#26494e',lining:'#e9dfbc',trim:'#d1ba72',skin:'#dec09e',hair:'#383831',boot:'#514b3a'},
     sauron:{cloth:'#4c5148',shade:'#252f2a',lining:'#72523e',trim:'#ad965f',skin:'#777966',hair:'#333c32',boot:'#3e493e'}
   };
   function oval(g,x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.fill();}
@@ -72,8 +72,8 @@ const HearthsteadOverseers = (() => {
         shape(g,grad(g,'#e1dec6','#b8bca8'),'#858f7e',q=>{q.moveTo(hx-10,-100);q.quadraticCurveTo(hx,-94,hx+11,-100);q.quadraticCurveTo(hx+15,-80,hx+3,-66);q.quadraticCurveTo(hx-13,-79,hx-10,-100);});
         for(let i=-2;i<3;i++)line(g,'#f0e9cf',.7,q=>{q.moveTo(hx+i*3,-94);q.quadraticCurveTo(hx+i*2,-84,hx+3,-72);});
       }
-      shape(g,grad(g,'#949d90','#59675e'),'#465448',q=>{q.moveTo(hx-23,-119);q.quadraticCurveTo(hx-11,-129,hx-7,-149);q.quadraticCurveTo(hx+9,-152,hx+13,-142);q.lineTo(hx+6,-140);q.lineTo(hx+16,-120);});
-      oval(g,hx,-119,24,5.6,'#899488');line(g,'#c5c7af',1.1,q=>{q.moveTo(hx-21,-120);q.quadraticCurveTo(hx,-114,hx+21,-120);});
+      shape(g,grad(g,'#99aaaa','#526c73'),'#40565a',q=>{q.moveTo(hx-23,-119);q.quadraticCurveTo(hx-11,-129,hx-7,-149);q.quadraticCurveTo(hx+9,-152,hx+13,-142);q.lineTo(hx+6,-140);q.lineTo(hx+16,-120);});
+      oval(g,hx,-119,24,5.6,'#7e9698');line(g,'#ccd0b9',1.1,q=>{q.moveTo(hx-21,-120);q.quadraticCurveTo(hx,-114,hx+21,-120);});
     }else if(id==='elrond'){
       line(g,c.trim,2.6,q=>{q.moveTo(hx-13,-114);q.quadraticCurveTo(hx,-120,hx+13,-114);});
       shape(g,'#ded6a4','#9a965f',q=>{q.moveTo(hx,-121);q.lineTo(hx+3,-116);q.lineTo(hx,-111);q.lineTo(hx-3,-116);});

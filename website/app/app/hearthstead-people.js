@@ -8,12 +8,14 @@ const HearthsteadPeople = (() => {
     'south-west': Math.PI * 3 / 4, west: Math.PI, 'north-west': -Math.PI * 3 / 4,
     north: -Math.PI / 2, 'north-east': -Math.PI / 4 };
   const palettes = [
-    { coat: '#46613c', shade: '#2e412c', hair: '#694127', curl: '#a06a3a', skin: '#e9bd8b', cheek: '#c88063', scarf: '#c8a158', pants: '#705239' },
-    { coat: '#9c6544', shade: '#68432f', hair: '#3e2c24', curl: '#775139', skin: '#c9956f', cheek: '#a96550', scarf: '#9aa67a', pants: '#565340' },
-    { coat: '#647b76', shade: '#3e544f', hair: '#a4602e', curl: '#d2954c', skin: '#f0c6a1', cheek: '#d18d73', scarf: '#c59a5d', pants: '#705b47' },
-    { coat: '#887442', shade: '#5d5032', hair: '#38312d', curl: '#76675a', skin: '#ac7758', cheek: '#995d4a', scarf: '#b9c0a1', pants: '#4e4939' },
-    { coat: '#785a65', shade: '#503d46', hair: '#8a5b35', curl: '#b99055', skin: '#deb58d', cheek: '#be7d65', scarf: '#bdab73', pants: '#555946' },
-    { coat: '#66704a', shade: '#424c34', hair: '#777061', curl: '#bbb39e', skin: '#e4ba91', cheek: '#be8568', scarf: '#b0774c', pants: '#69533c' }
+    // Stronger cloth values separate each small silhouette from warm timber
+    // and pale stone. Character scale, pose and native foot anchors are held.
+    { coat: '#315b46', shade: '#203d31', hair: '#583a27', curl: '#a06a3a', skin: '#edc394', cheek: '#c88063', scarf: '#dfbe78', pants: '#65503b' },
+    { coat: '#a04f3c', shade: '#67382e', hair: '#352920', curl: '#775139', skin: '#ca986f', cheek: '#a96550', scarf: '#c5c69b', pants: '#424d43' },
+    { coat: '#3c6d78', shade: '#294952', hair: '#8b4e2b', curl: '#d2954c', skin: '#f0c6a1', cheek: '#d18d73', scarf: '#dbb476', pants: '#61513f' },
+    { coat: '#75633a', shade: '#4d412d', hair: '#302b27', curl: '#76675a', skin: '#ad7958', cheek: '#995d4a', scarf: '#d6d8b7', pants: '#3e463d' },
+    { coat: '#79495e', shade: '#4e3345', hair: '#75472b', curl: '#b99055', skin: '#e4bc95', cheek: '#be7d65', scarf: '#dbca94', pants: '#414c43' },
+    { coat: '#4b657e', shade: '#314453', hair: '#665f52', curl: '#bbb39e', skin: '#e8c29b', cheek: '#be8568', scarf: '#d2ad6e', pants: '#5a4736' }
   ];
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const enabled = () => typeof document !== 'undefined' && ['hearthstead','orthanc'].includes(document.documentElement.dataset.skin);
@@ -92,12 +94,12 @@ const HearthsteadPeople = (() => {
     const swing = side * p.stride;
     const ax = side * 18, handX = side * (20 + (rear ? 1 : 0)) - Math.cos(p.angle) * swing * 8;
     const handY = -32 - Math.max(0, -swing) * 4 + (p.seated ? -4 : 0);
-    path(g, '#e9ddbd', '#998a6a', q => {
+    path(g, c.orc?'#e9ddbd':'#f0e5ca', c.orc?'#998a6a':'#77664b', q => {
       q.moveTo(ax - 5, -65); q.quadraticCurveTo(ax + side * 4, -55, handX + 4, handY - 4);
       q.lineTo(handX - 3, handY - 2); q.quadraticCurveTo(ax - side * 4, -49, ax - 9, -60);
     }, 1);
     line(g, '#cfc0a1', 2, q => { q.moveTo(handX - 3, handY - 5); q.lineTo(handX + 4, handY - 6); });
-    ellipse(g, handX, handY - 1, 4, 5.1, c.skin, '#9b7557', 0.8);
+    ellipse(g, handX, handY - 1, 4, 5.1, c.skin, c.orc?'#9b7557':'#825e44', 0.8);
   }
   function head(g, p, c, face) {
     const side = Math.cos(p.angle), front = Math.sin(p.angle), hx = side * 3;
@@ -155,7 +157,7 @@ const HearthsteadPeople = (() => {
     g.translate(p.stride * 0.7, p.breath - Math.abs(p.stride) * 0.6 - (p.seated ? 7 : 0));
     arm(g, p, c, rear, true);
     // Linen shirt and a rounded, lined waistcoat, with a collar and brass buttons.
-    path(g, '#e8dcbd', '#8b7a59', q => {
+    path(g, c.orc?'#e8dcbd':'#f0e5ca', '#8b7a59', q => {
       q.moveTo(-13, -66); q.quadraticCurveTo(0, -72, 13, -66);
       q.quadraticCurveTo(24, -52, 18, -29); q.quadraticCurveTo(0, -22, -18, -29); q.quadraticCurveTo(-24, -52, -13, -66);
     }, 1.2);

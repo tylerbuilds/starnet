@@ -2,7 +2,7 @@
 'use strict';
 const HearthsteadControls = (() => {
   const R=HearthsteadRealm;
-  let dialog,openButton,hud,baseBackdrop=null,lastMode='',galleryKey='';
+  let dialog,openButton,baseBackdrop=null,lastMode='',galleryKey='';
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const $=id=>document.getElementById(id);
   function message(text){if($('hs-realm-status'))$('hs-realm-status').textContent=text;}
@@ -31,9 +31,6 @@ const HearthsteadControls = (() => {
     $('hs-realm-title').textContent=dark?'Build your dark tower':'Make yourself at home';
     $('hs-realm-kicker').textContent=dark?'MIDDLEWORK · ORTHANC':'MIDDLEWORK · THE VILLAGE';
     openButton.textContent=dark?'Your dark tower':'Your realm';
-    hud.querySelector('strong').textContent=dark?'Orthanc':'Middlework';
-    hud.querySelector('small').textContent=profile.name+' · '+(dark?'Ash, iron & industry':'A quieter kind of work');
-    hud.hidden=!R.active();
     dialog.querySelectorAll('[data-realm-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.realmMode===state.mode)));
     dialog.querySelectorAll('[data-overseer]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.overseer===state.overseer)));
     $('hs-cottages').checked=state.cottages;$('hs-atmosphere').checked=state.atmosphere;
@@ -61,12 +58,25 @@ const HearthsteadControls = (() => {
     const sound=HearthsteadAmbience.status();
     if($('hs-sound')){$('hs-sound').textContent=sound.enabled?'Ambient sound on':'Turn on ambient sound';$('hs-sound').setAttribute('aria-pressed',String(sound.enabled));}
   }
+  function nativeBackdrop(){
+    // A native resize may have already applied the realm's visible background.
+    // Read the saved presentation preference rather than snapshotting that
+    // temporary layer as Original's backdrop. This is a read-only accessor.
+    try{
+      if(typeof StationUI!=='undefined'&&StationUI.lookNow){
+        const value=StationUI.lookNow().backdrop;
+        if(typeof value==='string'&&value)return value;
+      }
+    }catch(_){ /* Standalone art previews can omit native settings. */ }
+    const current=baseBackdrop===null?SpaceBG.getBackdrop():baseBackdrop;
+    return current==='realm'?'void':current;
+  }
   function appearance(e){
     if(typeof SpaceBG!=='undefined'){
       if(R.active()){
-        if(baseBackdrop===null)baseBackdrop=SpaceBG.getBackdrop();
+        if(baseBackdrop===null)baseBackdrop=nativeBackdrop();
         SpaceBG.setBackdrop('realm');
-      }else if(baseBackdrop!==null){SpaceBG.setBackdrop(baseBackdrop);baseBackdrop=null;}
+      }else if(baseBackdrop!==null){SpaceBG.setBackdrop(nativeBackdrop());baseBackdrop=null;}
       SpaceBG.invalidate();
     }
     if(lastMode!==R.current().mode){
@@ -89,9 +99,7 @@ const HearthsteadControls = (() => {
     document.body.appendChild(dialog);
     openButton=document.createElement('button');openButton.type='button';openButton.id='hs-realm-open';openButton.setAttribute('aria-haspopup','dialog');openButton.setAttribute('aria-controls',dialog.id);
     const dock=$('bottombar');if(dock)dock.appendChild(openButton);else document.body.appendChild(openButton);
-    hud=document.createElement('div');hud.id='hs-realm-hud';hud.innerHTML='<span class="hs-realm-seal" aria-hidden="true">❧</span><div><strong></strong><small></small></div><button type="button" aria-label="Change your realm">✦</button>';
     const stage=$('stage-wrap');if(stage){
-      stage.appendChild(hud);
       // Keep appearance controls reachable when the native bottom dock is full.
       // Reuse the existing controls and listeners, including Original view.
       const appearanceDock=document.createElement('div');appearanceDock.id='hs-appearance-dock';
@@ -100,7 +108,7 @@ const HearthsteadControls = (() => {
       const comparison=$('hs-theme-toggle');if(comparison)appearanceDock.appendChild(comparison);
       stage.appendChild(appearanceDock);
     }
-    const open=()=>{sync();dialog.showModal();};openButton.addEventListener('click',open);hud.querySelector('button').addEventListener('click',open);
+    const open=()=>{sync();dialog.showModal();};openButton.addEventListener('click',open);
     for(const id of ['hs-realm-close','hs-realm-done'])$(id).addEventListener('click',()=>dialog.close());
     dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
     dialog.querySelectorAll('[data-realm-mode]').forEach(b=>b.addEventListener('click',()=>chooseMode(b.dataset.realmMode)));
