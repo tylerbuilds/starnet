@@ -185,7 +185,8 @@ html[data-skin='orthanc'] #screen-splash::after { content:''; position:absolute;
   html[data-skin='orthanc'] #screen-splash .sp-center { width:100%; padding:7vh 8vw 12vh; position:relative; z-index:1; }
   html[data-skin='orthanc'] #screen-splash::after { right:-25%; width:90%; opacity:.2; }
   html[data-skin='orthanc'] #screen-game.active { padding:4px; gap:5px; }
-  html:is([data-skin='hearthstead'],[data-skin='orthanc']) body.hs-visual-preview #screen-game.active { grid-template-columns:minmax(0,1fr); grid-template-areas:'top' 'center' 'bot'; grid-template-rows:calc(60px * var(--cz)) minmax(0,1fr) calc(96px * var(--cz)); }
+  /* The synthetic phone preview keeps the same usable stage in Original too. */
+  body.hs-visual-preview #screen-game.active { grid-template-columns:minmax(0,1fr); grid-template-areas:'top' 'center' 'bot'; grid-template-rows:calc(60px * var(--cz)) minmax(0,1fr) calc(96px * var(--cz)); }
   body.hs-visual-preview :is(#left,#chat-panel,.col-resizer) { display:none!important; }
   body.hs-visual-preview #bottombar .bb-right { display:none; }
   body.hs-visual-preview #topbar .tb-stats { display:none; }
