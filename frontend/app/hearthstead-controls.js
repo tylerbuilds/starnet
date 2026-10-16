@@ -90,7 +90,16 @@ const HearthsteadControls = (() => {
     openButton=document.createElement('button');openButton.type='button';openButton.id='hs-realm-open';openButton.setAttribute('aria-haspopup','dialog');openButton.setAttribute('aria-controls',dialog.id);
     const dock=$('bottombar');if(dock)dock.appendChild(openButton);else document.body.appendChild(openButton);
     hud=document.createElement('div');hud.id='hs-realm-hud';hud.innerHTML='<span class="hs-realm-seal" aria-hidden="true">❧</span><div><strong></strong><small></small></div><button type="button" aria-label="Change your realm">✦</button>';
-    const stage=$('stage-wrap');if(stage)stage.appendChild(hud);
+    const stage=$('stage-wrap');if(stage){
+      stage.appendChild(hud);
+      // Keep appearance controls reachable when the native bottom dock is full.
+      // Reuse the existing controls and listeners, including Original view.
+      const appearanceDock=document.createElement('div');appearanceDock.id='hs-appearance-dock';
+      appearanceDock.setAttribute('role','group');appearanceDock.setAttribute('aria-label','World appearance');
+      appearanceDock.appendChild(openButton);
+      const comparison=$('hs-theme-toggle');if(comparison)appearanceDock.appendChild(comparison);
+      stage.appendChild(appearanceDock);
+    }
     const open=()=>{sync();dialog.showModal();};openButton.addEventListener('click',open);hud.querySelector('button').addEventListener('click',open);
     for(const id of ['hs-realm-close','hs-realm-done'])$(id).addEventListener('click',()=>dialog.close());
     dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
