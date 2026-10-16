@@ -1894,10 +1894,41 @@ const SpaceBG = (() => {
     },
   };
 
+  /* Hearthstead meadow. The HTML image stays on the render thread: background workers
+     can build the empty state without an Image global or transferring private data. */
+  let meadowImage = null;
+  const meadowPatterns = new WeakMap();
+  const MEADOW_BG = {
+    label: 'HEARTHSTEAD MEADOW',
+    blurb: 'A sunny clover meadow, with room for a little home.',
+    base: '#87924e', fixedTile: () => 512,
+    build() { return {}; },
+    draw(ctx, w, h, now, cam) {
+      if (!meadowImage && typeof Image !== 'undefined') {
+        meadowImage = new Image();
+        meadowImage.src = new URL('../assets/hearthstead/meadow.png', new URL('app/spacebg.js', document.baseURI)).href;
+      }
+      if (!meadowImage || !meadowImage.complete || !meadowImage.naturalWidth) return;
+      let pattern = meadowPatterns.get(ctx);
+      if (!pattern) {
+        pattern = ctx.createPattern(meadowImage, 'repeat');
+        if (!pattern) return;
+        meadowPatterns.set(ctx, pattern);
+      }
+      const zoom = Math.max(.05, Number(cam && cam.scale) || 1) * .5;
+      const x = Number(cam && cam.panX) || 0, y = Number(cam && cam.panY) || 0;
+      ctx.save();
+      ctx.translate(x, y); ctx.scale(zoom, zoom);
+      ctx.fillStyle = pattern;
+      ctx.fillRect(-x / zoom, -y / zoom, w / zoom, h / zoom);
+      ctx.restore();
+    }
+  };
+
   /* ---------------------------------------------------------------------- registry ---- */
 
-  const BACKDROPS = { void: VOID_BG, galaxy: GALAXY_BG, belt: BELT_BG, nursery: NURSERY_BG, ocean: OCEAN_BG, city: CITY_BG };
-  const ORDER = ["void", "galaxy", "belt", "nursery", "ocean", "city"];
+  const BACKDROPS = { void: VOID_BG, galaxy: GALAXY_BG, belt: BELT_BG, nursery: NURSERY_BG, ocean: OCEAN_BG, city: CITY_BG, meadow: MEADOW_BG };
+  const ORDER = ["void", "galaxy", "belt", "nursery", "ocean", "city", "meadow"];
   const DEFAULT_ID = 'void';
 
   const has = id => Object.prototype.hasOwnProperty.call(BACKDROPS, id);

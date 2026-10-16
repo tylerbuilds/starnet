@@ -1,0 +1,191 @@
+/* Hearthstead: parchment, garden greens, old timber and a warm brass latch.
+   This presentation layer leaves controls, status, permissions and saved work intact. */
+@font-face { font-family: Hearthstead; src: url('../assets/hearthstead/Caladea-Regular.ttf') format('truetype'); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: Hearthstead; src: url('../assets/hearthstead/Caladea-Bold.ttf') format('truetype'); font-style: normal; font-weight: 700; font-display: swap; }
+@font-face { font-family: Hearthstead; src: url('../assets/hearthstead/Caladea-Italic.ttf') format('truetype'); font-style: italic; font-weight: 400; font-display: swap; }
+
+.hs-emblem, .hs-eyebrow, .hs-title, .hs-intro, .hs-wordmark { display: none; }
+.hs-theme-toggle { font: 12px system-ui; padding: 6px 12px; border: 1px solid currentColor; border-radius: 20px; color: var(--ph); background: var(--panel2); cursor: pointer; white-space: nowrap; }
+
+html[data-skin='hearthstead'] body {
+  --ph: #3b5940; --ph-bright: #263e2c; --ph-dim: #6e7356; --ph-faint: #e0ddc7;
+  --ph-rgb: 59, 89, 64; --ph-bright-rgb: 38, 62, 44;
+  --ink: #f9f2df; --bg: #e7e4d1; --panel: #f7f0de; --panel2: #eee5cf;
+  --text: #494736; --gold: #926c28; --gold-rgb: 146, 108, 40;
+  --warn: #8b5a15; --bad: #a03e30; --bad-rgb: 160, 62, 48;
+  --ok: #3c704a; --ok-rgb: 60, 112, 74; --link-down: #a03e30;
+  --ph-glow: transparent; --ph-glow2: transparent;
+  --gd-edge: #c9c6a7; --gd-light: #fff9e9; --gd-face: #f7f0de;
+  --gd-hover: #e6e7d1; --gd-shadow: 0 5px 18px #2e372016;
+  --cg-glass: #f7f0de; --cg-card: #eee8d5; --cg-edge: #d5d0b7;
+  --cg-hair: #d5d0b7; --cg-mute: #686953;
+  --pg-line: #c7c7a7; --pg-glow: none; --pg-glow-soft: none; --pg-fringe: none;
+  --pg-dither: linear-gradient(#e4e7ce, #e4e7ce);
+  --pg-dither-gold: linear-gradient(#efe1b7, #efe1b7);
+  --ui-edge: #c5c2a4; --ui-highlight: #fffaed; --ui-shadow: #62543120;
+  --sn-type-meta: 12px; --sn-type-control: 15px; --sn-type-section: 18px;
+  --bezel: 0 3px 15px #34432112; --well: inset 0 1px 4px #5d4a2810;
+  --glass: none; --raise: 0 2px 4px #5d4a2814;
+  font-family: Hearthstead, Georgia, serif; font-size: 16px; line-height: 1.45;
+  text-shadow: none; -webkit-font-smoothing: antialiased;
+  background: #e7e4d1 url('../assets/hearthstead/countryside.png') center / cover fixed;
+}
+html[data-skin='hearthstead'] body::before,
+html[data-skin='hearthstead'] body::after,
+html[data-skin='hearthstead'] #roll { display: none; }
+html[data-skin='hearthstead'] :is(#app, .screen, .sp-center, .sp-press, .boot-veil) { animation: none; }
+html[data-skin='hearthstead'] :is(button, input, textarea, select) { font-family: inherit; text-shadow: none; }
+html[data-skin='hearthstead'] :is(button, a, input, textarea, select):focus-visible { outline: 2px solid #8e6b2b; outline-offset: 3px; }
+html[data-skin='hearthstead'] :is(h2, h3, h4, .term-title) { font-family: Hearthstead, Georgia, serif; text-shadow: none; letter-spacing: .025em; }
+html[data-skin='hearthstead'] :is(.dim, .muted, .hint, .win-note, .sec-note) { color: #6a6954; text-shadow: none; }
+
+/* A painted welcome, with the green door kept clear on the right. */
+html[data-skin='hearthstead'] #screen-splash {
+  background: linear-gradient(90deg, #f6efdbeF 0%, #f6efdbc9 29%, #f6efdb25 61%, transparent 78%),
+    url('../assets/hearthstead/countryside.png') center / cover;
+}
+html[data-skin='hearthstead'] :is(#sp-stars, .sp-nebula, .sp-floor, .sp-logo, .sp-tag, #screen-splash .cc-bracket, .sp-stamp) { display: none; }
+html[data-skin='hearthstead'] #screen-splash .sp-center {
+  align-items: flex-start; justify-content: center; padding: 6vh 6.5vw 11vh;
+  gap: 0; width: min(65%, 950px); text-align: left;
+}
+html[data-skin='hearthstead'] .hs-emblem { display: block; margin-bottom: 24px; filter: drop-shadow(0 3px 8px #384c2520); }
+html[data-skin='hearthstead'] .hs-eyebrow { display: block; font: 600 11px/1.5 system-ui, sans-serif; letter-spacing: 2.8px; color: #4d6344; margin-bottom: 15px; }
+html[data-skin='hearthstead'] .hs-title { display: block; font-size: clamp(56px, 7vw, 112px); line-height: 1.03; font-weight: 400; letter-spacing: -.045em; margin: 0 0 23px; color: #2d4934; text-shadow: 0 2px 18px #fff4d7a0; }
+html[data-skin='hearthstead'] .hs-intro { display: block; color: #5e6048; font-size: clamp(19px, 1.7vw, 25px); line-height: 1.45; letter-spacing: .01em; margin: 0; }
+html[data-skin='hearthstead'] .sp-press {
+  margin-top: 34px; padding: 16px 27px; border: 1px solid #294532; border-radius: 40px;
+  background: #3b5940; color: #fff6de; font: 17px Hearthstead, Georgia, serif;
+  letter-spacing: .02em; text-transform: none; text-shadow: none;
+  box-shadow: inset 0 0 0 3px #fff2cf1f, 0 5px 15px #3d50242b;
+}
+html[data-skin='hearthstead'] .sp-press:hover { background: #284630; transform: translateY(-1px); }
+html[data-skin='hearthstead'] #screen-splash::after { content: 'ROOTED LOCALLY  ·  BUILT ON STARNET'; position: absolute; left: 6.5vw; bottom: 28px; color: #506046; font: 10px system-ui, sans-serif; letter-spacing: 2px; }
+
+/* The working desktop keeps the same resizable crew, world and conversation. */
+html[data-skin='hearthstead'] #screen-game.active { padding: calc(16px * var(--cz)); gap: calc(12px * var(--cz)); grid-template-rows: calc(66px * var(--cz)) 1fr calc(52px * var(--cz)); background: #e7e4d1eb; }
+html[data-skin='hearthstead'] body #screen-game :is(#left, #chat-panel, #topbar, #bottombar) { background: #f8f1df; border: 1px solid #cbc6a7; border-radius: 12px; box-shadow: 0 3px 14px #38432012; }
+html[data-skin='hearthstead'] body #screen-game :is(#left, #chat-panel, #topbar, #bottombar)::before,
+html[data-skin='hearthstead'] body #screen-game :is(#left, #chat-panel, #topbar, #bottombar)::after { display: none; }
+html[data-skin='hearthstead'] body #screen-game :is(#left > h3, #chat-panel > h3) { background: #eee9d4; color: #3a5439; font-size: 17px; font-weight: 400; letter-spacing: .035em; padding: 14px 15px 11px; border-bottom: 1px solid #d5ceb2; border-radius: 12px 12px 0 0; box-shadow: none; }
+html[data-skin='hearthstead'] body #screen-game :is(#left > h3, #chat-panel > h3)::after { display: none; }
+html[data-skin='hearthstead'] #logo .logo-img { display: none; }
+html[data-skin='hearthstead'] .hs-wordmark { display: flex; align-items: center; gap: 9px; color: #36533a; font: 29px/1 Hearthstead, Georgia, serif; letter-spacing: -.03em; white-space: nowrap; }
+html[data-skin='hearthstead'] #logo { width: auto; }
+html[data-skin='hearthstead'] #logo-anchor { min-width: 206px; }
+html[data-skin='hearthstead'] #topbar { padding-inline: 18px; }
+html[data-skin='hearthstead'] #topbar :is(.tb-stat, .tb-connection) { background: #eee9d4; border: 1px solid #ded8bd; border-radius: 8px; box-shadow: none; }
+html[data-skin='hearthstead'] #topbar :is(.tb-val, .tb-lbl, #status-pill, #sig) { color: #3b5940; text-shadow: none; font-family: Hearthstead, Georgia, serif; }
+html[data-skin='hearthstead'] #topbar .tb-lbl { font-size: 10px; font-family: system-ui, sans-serif; letter-spacing: 1.2px; }
+html[data-skin='hearthstead'] #topbar #status-pill.offline { color: var(--bad); }
+html[data-skin='hearthstead'] body #screen-game #stage-wrap,
+html[data-skin='hearthstead'] body #screen-game #stage-wrap::before { border-radius: 12px; }
+html[data-skin='hearthstead'] #stage-wrap { border: 5px solid #7e7650; background: #37482b; box-shadow: 0 0 0 1px #b9ad7c, inset 0 0 0 2px #d8c89e; }
+html[data-skin='hearthstead'] #stage-wrap::before { background: none; box-shadow: inset 0 0 24px #20371a44; border: 0; }
+html[data-skin='hearthstead'] #stage { filter: saturate(.86) sepia(.1) brightness(1.45); }
+html[data-skin='hearthstead'] .cam-hud { color: #eddfb2; text-shadow: 0 1px 3px #142513; }
+html[data-skin='hearthstead'] .cam-hud .cam-c { display: none; }
+html[data-skin='hearthstead'] .cam-label { font: 11px Hearthstead, Georgia, serif; letter-spacing: 1px; }
+
+/* A guest book for the crew and a writing desk for conversations. */
+html[data-skin='hearthstead'] body #crew .crew-row { margin: 5px 7px; padding: 12px 8px; border-radius: 9px; border: 1px solid transparent; box-shadow: none; }
+html[data-skin='hearthstead'] body #crew .crew-row:is(.selected, :hover, :focus-visible, .filtering) { background: #e4e7d0; border-color: #b7c1a0; box-shadow: none; }
+html[data-skin='hearthstead'] #crew .crew-portrait { border-radius: 50%; background: #d9d9b7; border-color: #adb48b; }
+html[data-skin='hearthstead'] #crew .crew-name { font-family: Hearthstead, Georgia, serif; color: #354d35; font-weight: 700; letter-spacing: .025em; text-shadow: none; }
+html[data-skin='hearthstead'] #crew :is(.crew-status, .crew-step),
+html[data-skin='hearthstead'] #crew-sum { color: #6a6d53; font-family: Hearthstead, Georgia, serif; text-shadow: none; }
+html[data-skin='hearthstead'] body #left .ws-head { background: #eee9d4; border-block: 1px solid #d6d0b4; padding-block: 8px; }
+html[data-skin='hearthstead'] body #left .ws-head :is(.ws-tab, #ws-new, #ws-addproject) { color: #3e593e; border-color: transparent; border-radius: 6px; text-shadow: none; letter-spacing: .04em; font-family: Hearthstead, Georgia, serif; }
+html[data-skin='hearthstead'] body #left .ws-head .ws-tab.on { background: #dce2c5; border-color: #b5c09b; }
+html[data-skin='hearthstead'] body #left #workstreams .ws-row { color: #454b34; border-radius: 7px; }
+html[data-skin='hearthstead'] body #left #workstreams .ws-row:is(.sel, :hover, :focus-visible) { background: #e4e7d0; border-color: #b7c1a0; box-shadow: none; }
+html[data-skin='hearthstead'] :is(#ws-search, #crew-search) { background: #fcf7e9; color: #424c35; border-color: #d0ccb2; border-radius: 7px; box-shadow: inset 0 1px 3px #5d4a2810; }
+html[data-skin='hearthstead'] #chat-panel #chat-log { background: #faf4e5; color: #434333; box-shadow: none; }
+html[data-skin='hearthstead'] #chat-panel .cmsg { color: #434333; text-shadow: none; }
+html[data-skin='hearthstead'] #chat-panel .cmsg.user .body { background: #e8ebd5; border-color: #c4cbaa; }
+html[data-skin='hearthstead'] #chat-panel .cmsg.agent .body { background: #f4ecd7; border-color: #dbd0b1; }
+html[data-skin='hearthstead'] #chat-panel .cmsg-empty-line { font-weight: 400; color: #3e593e; }
+html[data-skin='hearthstead'] body #chat-panel .cmsg-empty .cmsg-starter { background: #f3eedb; color: #43583b; border: 1px solid #d6d2b6; border-radius: 10px; box-shadow: none; }
+html[data-skin='hearthstead'] body #chat-panel .cmsg-empty .cmsg-starter:hover { background: #e6e9cf; border-color: #9cae85; }
+html[data-skin='hearthstead'] #chat-panel #chat-inputrow { background: #eee8d3; border-color: #d5ceb1; box-shadow: none; }
+html[data-skin='hearthstead'] #chat-panel .chat-editline { background: #fff9ea; border: 1px solid #c5c6a5; border-radius: 10px; box-shadow: inset 0 1px 4px #4e4d2210; }
+html[data-skin='hearthstead'] #chat-in { color: #36482f; background: transparent; font-family: Hearthstead, Georgia, serif; line-height: 1.5; }
+html[data-skin='hearthstead'] #chat-send { background: #3b5940; color: #fff4d7; border-color: #345237; border-radius: 7px; text-shadow: none; }
+html[data-skin='hearthstead'] #chat-panel :is(.chat-tools, .chat-context, .ctx-gauge, .ws-tabs) { background-color: #f1ecd8; color: #61664d; text-shadow: none; }
+html[data-skin='hearthstead'] .chat-ws-tab { background: #eee8d2; color: #43523a; border-color: #c4c6a6; }
+
+/* Brass-edged keys, parchment sheets, and clear semantic warning colours. */
+html[data-skin='hearthstead'] :is(.btn, .btn-xl, .btn-sm, .bb.sm, .bb.xs, .prov, .choice, .set-theme) { border-radius: 7px; color: #3a563b; background: #eee8d3; border-color: #bfc5a2; box-shadow: 0 1px 2px #52452513; text-shadow: none; }
+html[data-skin='hearthstead'] :is(.btn, .btn-xl, .btn-sm, .bb.sm, .bb.xs, .prov, .choice):hover { background: #e0e5c9; border-color: #81956a; color: #2c472f; text-shadow: none; }
+html[data-skin='hearthstead'] :is(input[type=text], input[type=password], input[type=url], input[type=search], textarea.key-input, select) { background: #fcf7e9; color: #364b32; border-color: #c4c6a5; box-shadow: inset 0 1px 3px #5d4a2810; border-radius: 7px; text-shadow: none; }
+html[data-skin='hearthstead'] body #bottombar { padding-inline: 15px; gap: 5px; }
+html[data-skin='hearthstead'] body #screen-game #bottombar .bb-group > .bb-grp { padding: 9px 15px; color: #435b3b; border: 1px solid transparent; border-radius: 8px; font: 14px Hearthstead, Georgia, serif; text-shadow: none; letter-spacing: .05em; background: transparent; }
+html[data-skin='hearthstead'] body #screen-game #bottombar .bb-group.open > .bb-grp,
+html[data-skin='hearthstead'] body #screen-game #bottombar .bb-group > .bb-grp:hover { background: #e0e5cb; border-color: #b5c19b; box-shadow: none; }
+html[data-skin='hearthstead'] .bb-menu { background: #faf3df; border: 1px solid #b9bc98; border-radius: 12px; box-shadow: 0 10px 30px #293e2230; color: #3a5034; }
+html[data-skin='hearthstead'] .bb-menu :is(.bb-name, .bb-tx, small) { color: #4d5b3d; text-shadow: none; }
+html[data-skin='hearthstead'] .bb-menu .bb:hover { background: #e6e8ce; }
+html[data-skin='hearthstead'] .hs-theme-toggle { color: #66704e; background: transparent; border-color: #c5c6a5; margin-left: 8px; font: 12px Hearthstead, Georgia, serif; }
+html[data-skin='hearthstead'] body .term:not(.pw) { background: #f8f1df; color: #434832; border: 1px solid #acb08a; border-radius: 14px; box-shadow: 0 16px 50px #23381b40; backdrop-filter: none; }
+html[data-skin='hearthstead'] body .term::before { display: none; }
+html[data-skin='hearthstead'] .term-head { background: #e9e5cd; border-color: #c5c5a4; border-radius: 14px 14px 0 0; }
+html[data-skin='hearthstead'] .term-title { color: #365037; font-size: 20px; text-shadow: none; }
+html[data-skin='hearthstead'] body .term .con-rail { background: #eee9d5; border-color: #cacaab; }
+html[data-skin='hearthstead'] .term :is(.sec, .con-tab, .con-rail-item) { border-color: #d2ceb2; }
+html[data-skin='hearthstead'] :is(.mkt, .ag-card, .cf-card, .settings-choice, .task-conversation) { background-color: #f7f0dc; color: #414a32; border-color: #c6c5a2; text-shadow: none; }
+html[data-skin='hearthstead'] :is(.bad, .error, .danger) { color: var(--bad); }
+html[data-skin='hearthstead'] :is(.warn, .warning) { color: var(--warn); }
+
+html[data-skin='hearthstead'] body.glass-demo:not(.hud-mode) #crew .crew-row { gap: 8px; padding: 10px 7px; }
+html[data-skin='hearthstead'] body.glass-demo:not(.hud-mode) #crew .crew-portrait { width: 40px; height: 48px; border-radius: 50%; background: #dfe1bf; box-shadow: none; }
+html[data-skin='hearthstead'] body.glass-demo:not(.hud-mode) #crew .crew-portrait img { width: 33px; height: 43px; }
+html[data-skin='hearthstead'] #crew .crew-main { min-width: 0; }
+html[data-skin='hearthstead'] body.glass-demo:not(.hud-mode) #crew .crew-name { font-size: 16px !important; letter-spacing: .01em; flex-wrap: wrap; line-height: 1.3; overflow-wrap: anywhere; text-shadow: none; }
+html[data-skin='hearthstead'] body.glass-demo:not(.hud-mode) #crew .crew-name .crew-room { font-size: 11px; white-space: nowrap; letter-spacing: 0; }
+html[data-skin='hearthstead'] body.glass-demo:not(.hud-mode) #crew :is(.crew-status, .crew-step) { font-size: 13px; letter-spacing: .01em; }
+html[data-skin='hearthstead'] body #left #ws-search { background: #fbf5e5; border-color: #c5c7a7; box-shadow: none; }
+html[data-skin='hearthstead'] #screen-game :is(.ws-name, .ws-title, .bb-grp, .cmsg .who, .cmsg .body) { font-family: Hearthstead, Georgia, serif; letter-spacing: .02em; }
+html[data-skin='hearthstead'] body #nav-coach,
+html[data-skin='hearthstead'] body .key-cta,
+html[data-skin='hearthstead'] body .toast { color: #354f36; background: #faf1d9; border-color: #9cab7c; box-shadow: 0 5px 20px #32432530; text-shadow: none; }
+html[data-skin='hearthstead'] .ctx-gauge { border-color: #b8bc99; border-radius: 6px; background: #ece8ce; box-shadow: none; }
+html[data-skin='hearthstead'] .cam-hud :is(.cam-label, .cam-rec, .cam-feed) { background: #f7efd9d9; border-radius: 4px; color: #3f5538; text-shadow: none; padding: 3px 6px; }
+
+/* First-run and recovery use the same materials without changing their gates. */
+html[data-skin='hearthstead'] #screen-boot { background: #e8e6d2; }
+html[data-skin='hearthstead'] .boot-mark { color: #38543c; text-shadow: none; }
+html[data-skin='hearthstead'] #screen-connect { background: #e4e5d3cc; padding: 18px; }
+html[data-skin='hearthstead'] #screen-connect .ov-panel { background: #f8f1df; border: 1px solid #b7bc95; border-radius: 16px; box-shadow: 0 12px 45px #273c2540; }
+html[data-skin='hearthstead'] #screen-connect .ov-head { background: #eee9d5; border-color: #cccbb0; padding: 20px 28px; }
+html[data-skin='hearthstead'] #screen-connect .ov-wordmark { background: none; mask: none; width: auto; height: auto; color: #36533a; }
+html[data-skin='hearthstead'] #screen-connect .ov-wordmark::after { content: 'Hearthstead'; font: 28px/1.1 Hearthstead, Georgia, serif; letter-spacing: -.03em; }
+html[data-skin='hearthstead'] #screen-connect :is(.ov-pod, .ov-stage) { background: radial-gradient(ellipse at 50% 80%, #d1d8b3, #e8e7d0 65%); border-color: #c1c7a5; }
+html[data-skin='hearthstead'] #screen-connect .ov-stage-frame { filter: none; }
+html[data-skin='hearthstead'] #screen-connect :is(.ov-col-id, .ov-col-brain, .ov-cfg, .ov-hero) { background: #f7f0dc; border-color: #d1ceb0; }
+html[data-skin='hearthstead'] #screen-connect :is(.ov-card, .ov-vchip, .prov-hero, .ov-section-heading, .ov-setup-nav button, .ov-input) { background-color: #eee9d4; color: #3c553a; border-color: #c4c6a4; border-radius: 8px; text-shadow: none; }
+html[data-skin='hearthstead'] #screen-connect :is(.ov-card.sel, .ov-vchip.sel, .prov.sel, .ov-setup-nav button[aria-current='step']) { background: #dfe5c8; border-color: #8b9e73; box-shadow: none; }
+html[data-skin='hearthstead'] #screen-connect :is(.ov-foot, .ov-help) { background-color: #eee9d5; border-color: #cdc9ad; color: #5c654a; }
+html[data-skin='hearthstead'] :is(#screen-future, #screen-recovery, #screen-unreachable, #screen-lineage) { background: #e2e4cecc; }
+html[data-skin='hearthstead'] :is(#screen-future, #screen-recovery, #screen-unreachable, #screen-lineage) .panel { background: #f8f0db; border: 1px solid #b3b591; border-radius: 16px; box-shadow: 0 15px 40px #2c402435; }
+
+@media (max-width: 900px) {
+  html[data-skin='hearthstead'] #screen-game.active { padding: calc(8px * var(--cz)); gap: calc(7px * var(--cz)); }
+  html[data-skin='hearthstead'] #logo-anchor { min-width: 165px; }
+  html[data-skin='hearthstead'] .hs-wordmark { font-size: 23px; gap: 6px; }
+  html[data-skin='hearthstead'] .hs-wordmark img { width: 26px; height: 26px; }
+  html[data-skin='hearthstead'] body #screen-game #bottombar .bb-group > .bb-grp { padding-inline: 10px; }
+}
+@media (max-width: 600px) {
+  html[data-skin='hearthstead'] #screen-splash { background: linear-gradient(90deg, #f6efdbeD, #f6efdb80 70%, #f6efdb25), url('../assets/hearthstead/countryside.png') 64% center / cover; }
+  html[data-skin='hearthstead'] #screen-splash .sp-center { width: 100%; padding: 7vh 8vw 12vh; }
+  html[data-skin='hearthstead'] .hs-title { font-size: clamp(49px, 12vw, 72px); }
+  html[data-skin='hearthstead'] .hs-emblem { width: 64px; height: 64px; margin-bottom: 22px; }
+  html[data-skin='hearthstead'] .hs-eyebrow { font-size: 9px; letter-spacing: 1.8px; }
+  html[data-skin='hearthstead'] #screen-connect { padding: 6px; }
+  html[data-skin='hearthstead'] .hs-theme-toggle { font-size: 10px; padding: 5px 8px; margin-left: 0; }
+  html[data-skin='hearthstead'][data-visual-preview='true'] #screen-connect .ov-foot { padding-bottom: 40px; }
+  html[data-skin='hearthstead'][data-visual-preview='true'] #screen-splash::after { bottom: 54px; font-size: 8px; letter-spacing: 1.3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-skin='hearthstead'] *, html[data-skin='hearthstead'] *::before, html[data-skin='hearthstead'] *::after { scroll-behavior: auto; transition-duration: 0s; animation-duration: .01ms; animation-iteration-count: 1; }
+}
