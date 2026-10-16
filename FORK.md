@@ -36,7 +36,7 @@ STARNET_VISUAL_PORT=8088 npm run preview:visuals
 
 Open **Your realm** in the bottom dock, or the small star above the world, to customise it:
 
-- **The village** has timber rooms, halfling neighbours, cottage scenery and village maps.
+- **The village** has timber rooms, halfling neighbours, garden edges and village maps.
 - **Orthanc mode** has a painted industrial fortress, iron interiors, ember effects,
   Sauron and orc workers. Every room type has its own palette, furnishings and name.
 - Choose **Gandalf**, **Elrond** or **Sauron** as overseer. This explicitly changes the
@@ -47,7 +47,7 @@ Open **Your realm** in the bottom dock, or the small star above the world, to cu
   are resized locally and stored in this browser's IndexedDB. Village and Orthanc
   remember their chosen backgrounds separately. Importing replaces the shared custom
   image. Images are not uploaded, and this local image is not part of an engine backup.
-- Toggle cottage scenery, floating pollen and drifting embers. **Ambient sound** is
+- Toggle garden edges and lanterns, floating pollen and drifting embers. **Ambient sound** is
   off on each page load; the button starts original procedural birds/wind or distant
   furnaces/hammers. Its volume is adjustable, and audio pauses when the page is hidden.
 - Click a room card to ease the camera towards that room. The editor and decorative
@@ -60,6 +60,10 @@ continuously with distance travelled; collisions stop the gait, standing feet
 stay planted, and reduced motion pauses the decorative animation. The crew rail,
 conversation and dossier show the same villagers. Other deliberately selected
 character skins keep their artwork. Original view restores the cadet sprites.
+Overseers use articulated Canvas bodies: the stance foot stays planted as the body
+travels, and Gandalf's staff follows that contact cycle. Their painted portraits
+remain in the crew rail and realm editor. The world body never bobs or stretches
+while standing, and the normal skin preview plays its actual walking poses.
 The countryside skin also bypasses CRT scanlines and distortion through StarNet's
 existing display flag, including its matching pointer-coordinate conversion.
 New stations start with a timber study and a meadow backdrop. Imported station
@@ -88,8 +92,9 @@ beside this checkout. A `catalog.json` lists only explicitly available images:
 Only listed PNG, JPEG and WebP files inside that directory are served. The browser
 receives labels and local image paths, without Drive download links or filesystem
 paths. The other cottage icon ids are `timber-frame-house`, `forge-house`,
-`granary-house`, `guard-tower` and `market-stand-fruits`. These icons also dress the
-cosmetic village buildings in Build; hearth, anvil and herb rack are drawn in code.
+`granary-house`, `guard-tower` and `market-stand-fruits`. These icons appear in the
+realm editor. The world uses matching Canvas building art, with garden edges and
+lanterns outside the rooms. Cosmetic buildings retain their saved ids and footprints.
 The project works with original meadow/foundry backgrounds and drawn cottages when
 this external pack is absent. The paid pack mount belongs to the static preview;
 using your own imported background also works in the normal frontend.

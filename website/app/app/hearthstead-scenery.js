@@ -90,16 +90,59 @@ const HearthsteadScenery = (() => {
     }finally{g.restore();}
   }
   function drawBuilding(g,id,x,y,w,h,now){
-    const im=typeof HearthsteadRealm!=='undefined'&&HearthsteadRealm.image(HearthsteadRealm.iconURL(id));
-    g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-    if(im){const hh=Math.max(h+14,w*1.05),ww=hh*im.naturalWidth/im.naturalHeight;g.drawImage(im,x+(w-ww)/2,y+h-hh,ww,hh);}
-    else{
-      const iron=dark();rect(g,x+2,y-5,w-4,h+5,iron?'#4d5141':'#b29b6c');
-      shape(g,iron?'#30372e':'#91643c',q=>{q.moveTo(x-2,y-5);q.lineTo(x+w*.5,y-20);q.lineTo(x+w+2,y-5);},'#3b3f2b');
-      oval(g,x+w*.5,y+h-5,4.4,7.5,iron?'#222b24':'#587048');rect(g,x+w*.5-4,y+h-5,8,5,iron?'#222b24':'#587048');
-      oval(g,x+w*.25,y+2,2.5,3,'#e6bd64');oval(g,x+w*.75,y+2,2.5,3,'#e6bd64');
-    }
-    g.restore();
+    // Draw in the station's projection and footprint, without importing the
+    // icon pack's isometric camera, baked highlights or transparent padding.
+    const iron=dark(),wood=iron?'#4d5140':'#9e784b',edge=iron?'#28372b':'#655133',stone=iron?'#626950':'#a69b79';
+    g.save();
+    try{
+      oval(g,x+w/2+1,y+h,w*.49,3,'#17271c38');
+      if(id==='market-stand-fruits'){
+        for(const dx of [2,w-3]){rect(g,x+dx,y-7,1.4,h+7,edge);}
+        rect(g,x+1,y+h-9,w-2,7,wood);rect(g,x,y+h-10,w,2,edge);
+        for(let i=0;i<3;i++){
+          const bx=x+3+i*(w-5)/3;rect(g,bx,y+h-9,(w-8)/3,6,'#735d38');
+          for(let j=0;j<5;j++)oval(g,bx+1.5+j%3*2.2,y+h-7+Math.floor(j/3)*2,1.2,1.1,i===1?'#b77848':i===2?'#c8ae65':'#8b9c62');
+        }
+        for(let i=0;i<6;i++){
+          const bx=x-1+i*(w+2)/6,sw=(w+2)/6;
+          shape(g,iron?(i%2?'#76624a':'#3d4937'):(i%2?'#e4d5ab':'#78906a'),q=>{q.moveTo(bx,y-10);q.lineTo(bx+sw,y-10);q.lineTo(bx+sw,y+3);q.quadraticCurveTo(bx+sw/2,y+6,bx,y+3);},edge);
+        }
+        rect(g,x-1,y-10,w+2,1,iron?'#99916a':'#f0dfb8');return;
+      }
+      const tower=id==='guard-tower',granary=id==='granary-house',forge=id==='forge-house';
+      const wallTop=y-(tower?17:3),front=y+h-8;
+      rect(g,x+1,wallTop,w-2,y+h-wallTop,granary?wood:stone);
+      for(let yy=wallTop+3;yy<y+h-1;yy+=4){
+        rect(g,x+2,yy,w-4,.6,iron?'#33423066':'#665f4848');
+        if(!granary)for(let xx=x+((Math.floor(yy/4)%2)*3)+3;xx<x+w-2;xx+=7)rect(g,xx,yy-3,.5,3,iron?'#35432c66':'#6e654448');
+      }
+      if(id==='timber-frame-house'||granary){
+        for(const dx of [2,w/2,w-3])rect(g,x+dx,wallTop,1.3,y+h-wallTop,edge);
+        rect(g,x+1,front,w-2,1.5,edge);
+      }
+      const roofY=wallTop-10,roofH=front-roofY;
+      const roof=iron?'#414c39':forge?'#696d61':granary?'#97834d':id==='cottage'?'#718063':'#7f7960';
+      shape(g,roof,q=>{q.moveTo(x-1,roofY+2);q.lineTo(x+2,roofY);q.lineTo(x+w-2,roofY);q.lineTo(x+w+1,roofY+2);q.lineTo(x+w+1,front);q.lineTo(x-1,front);},edge);
+      for(let yy=roofY+3;yy<front;yy+=3.4){
+        rect(g,x,yy,w,.6,iron?'#192c2060':'#3b4b3748');
+        for(let xx=x+((Math.floor((yy-roofY)/3.4)%2)*3);xx<x+w;xx+=6)rect(g,xx,yy-2.7,.4,2.3,'#c6c5a92e');
+      }
+      rect(g,x-1,roofY+roofH*.46,w+2,1.6,iron?'#778063':'#aea485');rect(g,x,front,w,1.5,edge);
+      if(!granary){
+        const dx=x+w/2-3;rect(g,dx,y+h-6,6,6,iron?'#273d2c':'#526b43');
+        oval(g,dx+3,y+h-6,3,2.5,iron?'#273d2c':'#526b43');oval(g,dx+4.7,y+h-3,.45,.45,'#d8bf79');
+      }
+      for(const fx of [x+5,x+w-8]){
+        rect(g,fx,front+2,3,3,iron?'#ac8a50':'#dbc48a');rect(g,fx+1.3,front+2,.4,3,edge);
+      }
+      if(forge||tower){
+        rect(g,x+w-8,roofY-7,5,10,stone);rect(g,x+w-9,roofY-8,7,1.5,edge);
+        rect(g,x+w-7,roofY-7,3,1.2,'#303c2d');
+      }
+      if(forge){
+        rect(g,x+2,front+1,6,6,'#4b4b32');oval(g,x+5,front+4,2.4,1.7,'#d0a260');
+      }
+    }finally{g.restore();}
   }
   function floorTexture(kind){
     const key=(dark()?'dark:':'light:')+kind;if(floors.has(key))return floors.get(key);
@@ -133,9 +176,29 @@ const HearthsteadScenery = (() => {
   }
   function drawGround(g,geo,now){
     if(!active()||!HearthsteadRealm.current().cottages||!geo)return;
-    const size=HearthsteadRealm.worldSize(),w=size.width,h=size.height;
-    const points=[['cottage',-25,35,38,30],['timber-frame-house',w-30,-14,42,32],['forge-house',w+4,h*.52,44,34],['granary-house',w*.65,h+3,39,28],['market-stand-fruits',-28,h*.68,36,24]];
-    for(const[id,x,y,bw,bh]of points){g.save();if(dark()){g.globalAlpha=.7;g.filter='saturate(.48) brightness(.69)';}drawBuilding(g,id,x,y,bw,bh,now);g.restore();}
+    if(!geo.allRects||!geo.allRects.length)return;
+    const rects=geo.allRects,minX=Math.min(...rects.map(r=>r.x1))*12,maxX=(Math.max(...rects.map(r=>r.x2))+1)*12;
+    const minY=Math.min(...rects.map(r=>r.y1))*12,maxY=(Math.max(...rects.map(r=>r.y2))+1)*12,iron=dark();
+    const points=[[minX-16,minY+48],[minX-16,maxY-36],[maxX+16,minY+48],[maxX+16,maxY-36],[minX+56,minY-36],[maxX-56,minY-36],[minX+56,maxY+25],[maxX-56,maxY+25]];
+    // Quiet garden edges and lamps belong to the cutaway rooms. Avoid placing
+    // tiny roofed houses beside full-size characters on the background map.
+    g.save();
+    for(let i=0;i<points.length;i++){
+      const[x,y]=points[i];oval(g,x+1,y,9,2.8,'#1d2c2030');
+      rect(g,x-8,y-3,16,4,iron?'#4a5340':'#8a8864');
+      for(let j=0;j<5;j++){
+        const xx=x-6+j*3;oval(g,xx,y-3.2,3.3,2.7,iron?'#536046':'#67835a');
+        oval(g,xx-.5,y-5,2.4,1.3,iron?'#697450':'#8ba16a');
+        if(!iron&&j%2===i%2)oval(g,xx+.4,y-5.3,.7,.6,i%2?'#d8bd77':'#ded5b0');
+      }
+      if(i<4){
+        const lx=x+(i<2?-1:1)*3;rect(g,lx-.6,y-22,1.2,20,iron?'#3c4935':'#736643');
+        rect(g,lx-2.6,y-23,5.2,6,iron?'#a68851':'#d9c691');
+        g.strokeStyle=iron?'#3d4b36':'#5b6341';g.lineWidth=.7;g.strokeRect(lx-2.6,y-23,5.2,6);
+        rect(g,lx-3.2,y-24,6.4,1,iron?'#72754d':'#7d8155');
+      }
+    }
+    g.restore();
   }
   function drawAtmosphere(g,w,h,now){
     if(!active()||!HearthsteadRealm.current().atmosphere||still())return;

@@ -37,7 +37,7 @@ const SkinStage = (() => {
     st.ix = 0;
     const overseer = typeof HearthsteadOverseers !== 'undefined' && HearthsteadOverseers.matches({skin:id});
     const village = typeof HearthsteadPeople !== 'undefined' && HearthsteadPeople.matches({ skin: id });
-    const sources = overseer ? [HearthsteadOverseers.profile({skin:id}).image] : village ? Array.from({ length: 24 }, (_, i) => HearthsteadPeople.portrait({ skin: id }, i / 24 * HearthsteadPeople.cycle)) : frameList(sk.set);
+    const sources = overseer ? Array.from({length:24},(_,i)=>HearthsteadOverseers.preview({skin:id},i/24*HearthsteadOverseers.cycle)) : village ? Array.from({ length: 24 }, (_, i) => HearthsteadPeople.portrait({ skin: id }, i / 24 * HearthsteadPeople.cycle)) : frameList(sk.set);
     st.frames = sources.map(src => { const im = new Image(); im.src = src; return im; });
     if (st.name) st.name.textContent = village ? (typeof HearthsteadRealm!=='undefined' && HearthsteadRealm.dark() ? 'Orc worker' : 'Hearthstead villager') : sk.name || id;
     if (st.img && st.frames[0]) st.img.src = st.frames[0].src;
@@ -53,8 +53,9 @@ const SkinStage = (() => {
         if (!st.img || !st.img.isConnected) continue;
         live.push(st);
         const village = typeof HearthsteadPeople !== 'undefined' && HearthsteadPeople.matches({ skin: st.skin });
+        const overseer = typeof HearthsteadOverseers !== 'undefined' && HearthsteadOverseers.matches({skin:st.skin});
         const reduced = !!(motionPreference && motionPreference.matches);
-        if (st.img.offsetParent && !reduced && st.frames.length > 1 && now - st.last > (village ? 1000 / 24 : 120)) {
+        if (st.img.offsetParent && !reduced && st.frames.length > 1 && now - st.last > (village || overseer ? 1000 / 24 : 120)) {
           st.last = now;
           st.ix = (st.ix + 1) % st.frames.length;
           const f = st.frames[st.ix];
