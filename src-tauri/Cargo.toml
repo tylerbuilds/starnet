@@ -12,7 +12,7 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = ["tray-icon", "image-png"] }
 tauri-plugin-single-instance = "2"
-tauri-plugin-updater = "2"
+tauri-plugin-updater = "2.14.1"
 # Lane 4D: opt-in launch-at-login (Windows Run key / macOS LaunchAgent / Linux .desktop autostart).
 tauri-plugin-autostart = "2"
 # Host-gesture gate: native blocking confirm dialogs for OS-launch commands (open/reveal).
@@ -31,7 +31,7 @@ uuid = { version = "1", features = ["v4"] }
 windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_System_Power", "Win32_System_Threading", "Win32_System_Diagnostics_ToolHelp", "Win32_UI_WindowsAndMessaging"] }
 # WebView2 crash recovery (webview_recovery.rs) hooks ICoreWebView2::add_ProcessFailed. Must stay on
 # the same release line wry uses, so PlatformWebview::controller() hands us the same COM types.
-webview2-com = "0.38"
+webview2-com = "0.39"
 
 # A small, fast desktop binary: strip symbols and optimize for size in release.
 [profile.release]
