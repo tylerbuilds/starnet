@@ -4,13 +4,13 @@ version = "0.13.2"
 description = "StarNet native desktop shell for the gamified AI-agent harness"
 authors = ["StarNet"]
 edition = "2021"
-rust-version = "1.77.2"
+rust-version = "1.94"
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri = { version = "2.13.1", features = ["tray-icon", "image-png"] }
 tauri-plugin-single-instance = "2"
 tauri-plugin-updater = "2.14.1"
 # Lane 4D: opt-in launch-at-login (Windows Run key / macOS LaunchAgent / Linux .desktop autostart).
